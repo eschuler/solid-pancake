@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Commissioner Demo</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-B/GM4XqrwHnWXNOWMbloTmrYXZg10cakYGmpfsR/bbzQ6JAJI4ihuyADKLnBgrCe" crossorigin="anonymous">
+  </head>
+  <body>
+    <h1>Commissioner View</h1>
+    <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/js/bootstrap.bundle.min.js" integrity="sha384-1a/pXj49ZQ1aHEmrJ+gMw1otqoVsYwlEnlD8mIfY2TV03r20Y0CN7uqx1tQogjPL" crossorigin="anonymous"></script>
+    <h3>Reservoir Gators</h3>
+    <img src="http://lh3.googleusercontent.com/tVD8gYEgO6BjkskJaIhQkbRIxV-O4C9a1H7ITKkpWPx_mBsJuFwKKZ0O1eUy3REaUfwPn6xV0n-daOsOq9IsQU3kkjlNrtCSjQA" alt="logo" style="width:5%"/>
+    
+    <div class="container text-center">
+        <div class="row">
+            <div class="col-3">
+                <button class="btn-solid theme-primary" type="button" data-bs-toggle="menu">
+                    Select Meet
+                </button>
+                <div class="menu">
+                    <a class="menu-item" href="#">Reservoir 2 Mile Scrimmage</a>
+                    <a class="menu-item" href="#">Top of the Hill Invitational - 4th Annual</a>
+                    <a class="menu-item" href="#">Howard County League Meet 1A</a>
+                    <a class="menu-item" href="#">Lynx Invitational</a>
+                    <a class="menu-item" href="#">adidas XC Challenge</a>
+                    <a class="menu-item" href="#">Howard County League Meet 2B</a>
+                    <a class="menu-item" href="#">Frank Keyser Invitational</a>
+                    <a class="menu-item" href="#">Maryland XC Invitational presented by Brooks (MDXC)</a>
+                    <a class="menu-item" href="#">Howard County League Meet 3B</a>
+                    <a class="menu-item" href="#">Howard County Cross Country Championships 2026</a>
+                    <a class="menu-item" href="#">MPSSA 3A South Regional Championships</a>
+                    <a class="menu-item" href="#">NXR Southeast Regional Championships</a>
+                </div>
+            </div>
+            <div class="col-9">
+                <h4 id="current_meet_name">Maryland XC Invitational presented by Brooks (MDXC)</h4>
+                <p>10/10/2026</p>
+                
+                <form>
+                    <div class="form-field">
+                        <div class="switch">
+                            <input type="checkbox" value="" id="switchMdLabel" role="switch" switch>
+                        </div>
+                        <label for="switchMdLabel">Enable for fantasy season</label>
+                    </div>
+                    
+                    <br />
+                    
+                    <label class="fw-medium">Select type of fantasy game:</label>
+                    <div class="form-field">
+                        <input type="radio" id="radio_team_select" class="radio" name="radio_fantasy_type" />
+                        <div class="form-field-content">
+                            <label for="radio_team_select" class="fw-medium">Team Selection</label>
+                            <small class="form-text">Pick a team of runners and score all teams XC style</small>
+                        </div>
+                    </div>
+                    <div class="form-field">
+                      <input type="radio" id="radio_closest_time" class="radio" name="radio_fantasy_type" />
+                      <div class="form-field-content">
+                        <label for="radio_closest_time" class="fw-medium">Closest Time</label>
+                        <small class="form-text">Pick a selection of runners and guess each runner's time</small>
+                      </div>
+                    </div>
+                    
+                    <label for="range1" class="form-label">Budget</label>
+                    <div class="form-range theme-success" data-bs-bubble>
+                        <input type="range" class="form-range-input" id="range1" min="100" max="500" value="100" step="25">
+                    </div>
+                    
+                </form>
+            </div>
+        </div>
+    </div>
+  </body>
+</html>
