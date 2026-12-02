@@ -1,1 +1,4 @@
-*.py text eol=lf
+# .gitattributes at the repo root
+
+# Default: let Git handle text files automatically
+* text=auto
