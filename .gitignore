@@ -1,3 +1,7 @@
 *~
 *.swp
 __pycache__
+
+# auto generated file
+rezzi/env.py
+
