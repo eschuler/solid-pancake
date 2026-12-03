@@ -50,3 +50,11 @@ class TestFonts(unittest.TestCase):
 
         # test with an array
         printc("Bold Underline Red", [Font.Bold, Font.Underline, Font.Red])
+
+    def test_invalid(self):
+        self.assertIsNone(font_format(None))
+        font_format(None, None)
+        font_format(None, 123)
+
+        font_format("hello", 123)
+        font_format("hello", {"bad": 123})
