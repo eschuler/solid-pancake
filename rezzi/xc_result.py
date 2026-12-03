@@ -1,3 +1,5 @@
+from datetime import datetime
+
 # local imports
 from distance import Distance
 
@@ -23,7 +25,7 @@ class XCResult:
         self.distance = -1
         self.time = ""
         self.place = -1
-        self.date_str = ""
+        self.datetime = ""
         self.season = -1
 
     def populate_from_dict(self, data_dict):
@@ -58,7 +60,7 @@ class XCResult:
         if "Place" in data_dict:
             self.place = data_dict["Place"]
         if "ResultDate" in data_dict:
-            self.date_str = data_dict["ResultDate"]
+            self.datetime = datetime.fromisoformat(data_dict["ResultDate"])
         if "SeasonID" in data_dict:
             self.season = data_dict["SeasonID"]
 
