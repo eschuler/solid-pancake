@@ -1,0 +1,48 @@
+import os
+import shutil
+import sys
+import unittest
+
+this_script = os.path.abspath(__file__)
+this_dir = os.path.dirname(this_script)
+upper_dir = os.path.dirname(this_dir)
+sys.path.append(upper_dir)
+
+from athlete import *
+
+
+class TestAthlete(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(self):
+        self.a1_id = 746445
+        self.ath1 = Athlete(746445)
+
+        self.invalid_ath = Athlete(2)
+
+    def test_init(self):
+        self.assertEqual(self.ath1.id, self.a1_id)
+
+        # test bad inputs to constructor
+        with self.assertRaises(RuntimeError):
+            Athlete(None)
+
+        with self.assertRaises(RuntimeError):
+            Athlete("foo")
+
+    def test_fetch(self):
+        self.ath1.fetch_data()
+
+        self.assertEqual(self.ath1.first_name, "Eric")
+        self.assertEqual(self.ath1.last_name, "Schuler")
+        self.assertEqual(self.ath1.full_name, "Eric Schuler")
+
+        self.invalid_ath.fetch_data()
+        # self.assertEqual(self.a1., "")
+        # self.assertEqual(self.a1., "")
+        # self.assertEqual(self.a1., "")
+        # self.assertEqual(self.a1., "")
+        # self.assertEqual(self.a1., "")
+        # self.assertEqual(self.a1., "")
+        # self.assertEqual(self.a1., "")
+        # self.assertEqual(self.a1., "")
