@@ -4,7 +4,7 @@
 rm -rf ~/public_html/tests/htmlcov
 
 # run unit tests
-python -m coverage run --omit env.py -m unittest
+python -m coverage run --omit env.py -m unittest -v
 echo
 
 # generate coverage HTML documentation
