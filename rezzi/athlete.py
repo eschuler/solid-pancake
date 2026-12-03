@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 
+import argparse
 import copy
 from tabulate import tabulate
 
 # local imports
 from session import *
+from xc_meet import XCMeet
 from xc_result import XCResult
+
+ATHLETE_ID_ERIC = 746445
 
 BASE_URL = "https://www.athletic.net/api/v1/"
 
@@ -81,12 +85,29 @@ class Athlete:
                 self.last_name = json_data["athlete"]["LastName"]
                 self.full_name = "{} {}".format(self.first_name, self.last_name)
 
+            if "meets" in json_data and json_data["meets"] is not None:
+                self.parse_xc_meet_info(json_data["meets"])
+
             if "resultsXC" in json_data and json_data["resultsXC"] is not None:
                 self.parse_xc_results(json_data["resultsXC"])
             else:  # pragma: no cover
                 print("resultsXC not in {}!".format(json_data.keys()))
 
         return {}
+
+    def parse_xc_meet_info(self, meet_data):
+        """
+        Parses XC meet info from athlete bio data
+
+        :param xc_result_data: XC result data
+        :type xc_result_data: list
+        """
+        self.xc_meet_info = {}
+
+        for meet_id, meet_data in meet_data.items():
+            xc_meet = XCMeet()
+            xc_meet.populate_from_dict(meet_data)
+            self.xc_meet_info[int(meet_id)] = xc_meet
 
     def parse_xc_results(self, xc_result_data):
         """
@@ -109,7 +130,7 @@ class Athlete:
         :return: formatted string in table format
         :rtype: string
         """
-        table_data = [["Result ID", "Date", "Distance", "Pl", "Time", "PR", "SB"]]
+        table_data = [["Date", "Meet", "Distance", "Pl", "Time", "PR", "SB"]]
 
         for xc_result in self.xc_results:
 
@@ -123,11 +144,16 @@ class Athlete:
             if xc_result.season_best:
                 sb_str = "Y"
 
+            # get meet info
+            meet_name = ""
+            if xc_result.meet_id in self.xc_meet_info.keys():
+                meet_name = self.xc_meet_info[xc_result.meet_id].meet_name
+
             # new row in the table
             table_data.append(
                 [
-                    xc_result.result_id,
-                    xc_result.date_str,
+                    xc_result.datetime.strftime("%m/%d/%Y"),
+                    meet_name,
                     xc_result.distance,
                     xc_result.place,
                     xc_result.time,
@@ -140,6 +166,25 @@ class Athlete:
 
 
 if __name__ == "__main__":  # pragma: no cover
-    a = Athlete(746445)
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "-i",
+        "--id",
+        help="athlete ID on athletic.net",
+        dest="athlete_id",
+        default=ATHLETE_ID_ERIC,
+    )
+    args = parser.parse_args()
+
+    a = Athlete(args.athlete_id)
     a.fetch_data()
-    print(a.format_xc_results())
+
+    formatted_xc_results = a.format_xc_results()
+    line_length = len(formatted_xc_results.split("\n")[0])
+
+    print()
+    print("-" * line_length)
+    print("{} XC Results".format(a.full_name).center(line_length))
+    print("-" * line_length)
+    print(a.format_xc_results() + "\n")
