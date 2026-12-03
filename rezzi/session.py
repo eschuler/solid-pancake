@@ -61,6 +61,21 @@ class Session:
 
         return json_data
 
+    def get(self, url, params, headers):
+        """
+        Performs HTTP GET request
+
+        :param url: URL to quety
+        :type url: string
+        :param params: HTTP request parameters
+        :type params: dict
+        :param headers: HTTP headers
+        :type headers: dict
+        :return: HTTP response
+        :rtype: requests.models.Response
+        """
+        return self.s.get(url, params=params, headers=headers)
+
     def get_cookies(self):
         """
         Gets current cookies
