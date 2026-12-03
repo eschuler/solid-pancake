@@ -24,10 +24,9 @@ ATHLETIC_NET_PW = ""
 """.format(sep="#" * 80)
 
 # don't overwrite the file if it already exists
-if not os.path.exists(env_file_path):
+if not os.path.exists(env_file_path):  # pragma: no cover
     print("Generating {}".format(env_file_path))
 
     # output the template to a new file
     with open(env_file_path, "w") as outfile:
         outfile.write(template)
-
