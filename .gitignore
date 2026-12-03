@@ -5,3 +5,5 @@ __pycache__
 # auto generated file
 rezzi/env.py
 
+# coverage outputs
+.coverage
