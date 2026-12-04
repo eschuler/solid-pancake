@@ -1,4 +1,5 @@
 import os
+import shutil
 import sys
 import unittest
 
@@ -49,14 +50,15 @@ class TestAthlete(unittest.TestCase):
         # self.assertEqual(self.a1., "")
 
     def test_output(self):
-        self.ath1.output_to_csv(this_dir)
+        temp_dir = os.path.join(this_dir, "temp-outputs")
+        self.ath1.output_to_csv(temp_dir)
 
         expected_file = os.path.join(
-            this_dir,
+            temp_dir,
             "{}_{}.csv".format(
                 self.ath1.last_name.lower(), self.ath1.first_name.lower()
             ),
         )
         self.assertTrue(os.path.exists(expected_file))
 
-        os.remove(expected_file)
+        shutil.rmtree(temp_dir)
