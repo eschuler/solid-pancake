@@ -40,32 +40,28 @@ class RunningResult:
         :type data_dict: dict
         """
 
-        # ID numbers
-        if "IDResult" in data_dict:
-            self.result_id = data_dict["IDResult"]
-        if "AthleteID" in data_dict:
-            self.athlete_id = data_dict["AthleteID"]
-        if "SchoolID" in data_dict:
-            self.school_id = data_dict["SchoolID"]
-        if "MeetID" in data_dict:
-            self.meet_id = data_dict["MeetID"]
+        param_mapping = {
+            "IDResult": "result_id",
+            "AthleteID": "athlete_id",
+            "SchoolID": "school_id",
+            "MeetID": "meet_id",
+            "PersonalBest": "personal_best",
+            "SeasonBest": "season_best",
+            "Result": "time",
+            "Place": "place",
+            "ResultDate": "datetime",
+        }
 
-        # PR/SB
-        if "PersonalBest" in data_dict:
-            self.personal_best = data_dict["PersonalBest"]
-        if "SeasonBest" in data_dict:
-            self.season_best = data_dict["SeasonBest"]
+        for json_key, class_key in param_mapping.keys():
+            if json_key in data_dict:
 
-        # race data
-        if "Result" in data_dict:
-            self.time = data_dict["Result"]
-        if "Place" in data_dict:
-            self.place = data_dict["Place"]
-        if "ResultDate" in data_dict:
-            self.datetime = None
+                if json_key == "ResultDate":
+                    setattr(self, class_key, None)
 
-            if data_dict["ResultDate"] is not None:
-                self.datetime = datetime.fromisoformat(data_dict["ResultDate"])
+                    if data_dict[json_key] is not None:
+                        setattr(
+                            self, class_key, datetime.isoformat(data_dict[json_key])
+                        )
 
-        if "SeasonID" in data_dict:
-            self.season = data_dict["SeasonID"]
+                else:
+                    setattr(self, class_key, data_dict[json_key])
