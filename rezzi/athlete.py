@@ -240,12 +240,7 @@ class Athlete:
         :type output_dir: string
         """
 
-        # create the directory if it doesn't exist
-        if not os.path.exists(output_dir):
-            printc("Output directory does not exist; creating it now", Font.Bold)
-            os.makedirs(output_dir)
-            printc("{} created".format(output_dir), Font.Green)
-
+        # output separate files for XC and TF
         for result_type in ResultType:
             file_path = os.path.join(
                 output_dir,
@@ -258,33 +253,6 @@ class Athlete:
 
             with open(file_path, "w") as outfile:
                 outfile.write(json.dumps(self.raw_json_data[result_type]))
-
-    def output_to_file(self, output_dir, file_format="csv"):
-        """
-        Outputs the athlete's data to a file
-
-        :param output_dir: path to output directory
-        :type output_dir: string
-        :param file_format: output file format
-        :type file_format: string
-        """
-
-        valid_file_formats = ["csv", "json"]
-
-        # ensure the input file format is valid
-        if file_format not in valid_file_formats:
-            raise RuntimeError(
-                "Athlete::output_to_file - invalid file format: {}".format(file_format)
-            )
-
-        # create the directory if it doesn't exist
-        if not os.path.exists(output_dir):
-            printc("Output directory does not exist; creating it now", Font.Bold)
-            os.makedirs(output_dir)
-            printc("{} created".format(output_dir), Font.Green)
-
-        if file_format == "json":
-            self.output_to_json(output_dir)
 
     def output_to_csv(self, output_dir):
         """
@@ -347,6 +315,35 @@ class Athlete:
                         sb_str,
                     )
                     outfile.write(line)
+
+    def output_to_file(self, output_dir, file_format="csv"):
+        """
+        Outputs the athlete's data to a file
+
+        :param output_dir: path to output directory
+        :type output_dir: string
+        :param file_format: output file format
+        :type file_format: string
+        """
+
+        valid_file_formats = ["csv", "json"]
+
+        # ensure the input file format is valid
+        if file_format not in valid_file_formats:
+            raise RuntimeError(
+                "Athlete::output_to_file - invalid file format: {}".format(file_format)
+            )
+
+        # create the directory if it doesn't exist
+        if not os.path.exists(output_dir):
+            printc("Output directory does not exist; creating it now", Font.Bold)
+            os.makedirs(output_dir)
+            printc("{} created".format(output_dir), Font.Green)
+
+        if file_format == "json":
+            self.output_to_json(output_dir)
+        else:
+            self.output_to_csv(output_dir)
 
 
 if __name__ == "__main__":  # pragma: no cover
