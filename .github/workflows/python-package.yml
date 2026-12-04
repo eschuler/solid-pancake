@@ -42,6 +42,11 @@ jobs:
         flake8 fonts --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
     - name: Test with coverage/unittest
       run: |
+        cd rezzi
+        ./generate_env.py
+        sed -i -e 's/ATHLETIC_NET_EMAIL = ""/ATHLETIC_NET_EMAIL = "$ATHLETIC_EMAIL"/' env.py
+        cat env.py
+        sed -i -e 's/ATHLETIC_NET_PW = ""/ATHLETIC_NET_PW = "$ATHLETIC_PW"/' env.py
         cd rezzi/tests
         python -m coverage run --omit env.py --omit fonts.py -m unittest -v
         python -m coverage report
