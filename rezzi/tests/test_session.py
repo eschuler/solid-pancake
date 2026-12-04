@@ -1,6 +1,5 @@
 import os
 import shutil
-import subprocess
 import sys
 import unittest
 
@@ -9,7 +8,7 @@ this_dir = os.path.dirname(this_script)
 upper_dir = os.path.dirname(this_dir)
 sys.path.append(upper_dir)
 
-from session import *
+from session import Session, ATHLETIC_NET_EMAIL, ATHLETIC_NET_PW
 
 
 class TestSesssion(unittest.TestCase):

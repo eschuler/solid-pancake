@@ -1,16 +1,15 @@
-from datetime import datetime
 import os
 import sys
 
 # local imports
 from distance import XCDistance
-from result import *
+from result import ResultType, RunningResult
 
 this_file = os.path.abspath(__file__)
 this_dir = os.path.dirname(this_file)
 upper_dir = os.path.dirname(this_dir)
 sys.path.append(os.path.join(upper_dir, "fonts"))
-from fonts import *
+from fonts import Font, printc
 
 
 class XCResult(RunningResult):

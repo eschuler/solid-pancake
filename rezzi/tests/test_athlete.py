@@ -1,5 +1,4 @@
 import os
-import shutil
 import sys
 import unittest
 
@@ -8,7 +7,8 @@ this_dir = os.path.dirname(this_script)
 upper_dir = os.path.dirname(this_dir)
 sys.path.append(upper_dir)
 
-from athlete import *
+from athlete import Athlete
+from result import ResultType
 
 
 class TestAthlete(unittest.TestCase):

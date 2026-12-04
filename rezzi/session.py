@@ -9,7 +9,6 @@ import os
 import requests
 
 # local imports
-import generate_env
 from env import ATHLETIC_NET_EMAIL, ATHLETIC_NET_PW
 
 # env.py file with athletic.net credentials

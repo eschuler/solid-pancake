@@ -7,7 +7,7 @@ from tabulate import tabulate
 # local imports
 from result import ResultType
 from meet import Meet
-from session import *
+from session import Session, ATHLETIC_NET_EMAIL, ATHLETIC_NET_PW
 from tf_result import TFResult
 from xc_result import XCResult
 
@@ -17,9 +17,9 @@ ATHLETE_ID_GRIFF = 27105567
 BASE_URL = "https://www.athletic.net/api/v1/"
 
 # base headers for any HTTP requests to athletic.net
-HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:157.0) Gecko/20100101 Firefox/157.0",
-}
+agent_str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:157.0)"
+agent_str += " Gecko/20100101 Firefox/157.0"
+HEADERS = {"User-Agent": agent_str}
 
 # API endpoint for athlete data
 ATHLETE_URL = BASE_URL + "AthleteBio/GetAthleteBioData"
@@ -45,9 +45,10 @@ class Athlete:
         Constructor
         """
 
-        if type(athlete_id) != int:
+        if type(athlete_id) is not int:
             raise RuntimeError(
-                "Invalid input to Athlete()! ID must be an integer but was passed in as {}".format(
+                "Invalid input to Athlete()! "
+                + "ID must be an integer but was passed in as {}".format(
                     type(athlete_id)
                 )
             )
