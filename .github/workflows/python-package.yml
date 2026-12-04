@@ -47,6 +47,7 @@ jobs:
     
     - name: Test with coverage/unittest
       run: |
+        export PYTHONPATH=$PYTHONPATH:`pwd`/fonts
         cd rezzi
 
         # generate the env.py file with athletic.net credentials
