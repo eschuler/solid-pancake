@@ -52,7 +52,7 @@ class RunningResult:
             "ResultDate": "datetime",
         }
 
-        for json_key, class_key in param_mapping.keys():
+        for json_key, class_key in param_mapping.items():
             if json_key in data_dict:
 
                 if json_key == "ResultDate":
@@ -60,7 +60,7 @@ class RunningResult:
 
                     if data_dict[json_key] is not None:
                         setattr(
-                            self, class_key, datetime.isoformat(data_dict[json_key])
+                            self, class_key, datetime.fromisoformat(data_dict[json_key])
                         )
 
                 else:
