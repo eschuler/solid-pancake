@@ -6,6 +6,15 @@ class ResultType(Enum):
     XC_RESULT = 1
     TF_RESULT = 2
 
+    def get_short_name(self):
+        """
+        Gets a short name identifier of the enum value
+
+        :return: short name identifier of the enum value
+        :rtype: string
+        """
+        return self.name[:2].lower()
+
 
 class RunningResult:
 
