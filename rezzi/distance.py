@@ -24,28 +24,25 @@ class XCDistance(Enum):
         :return: string representation of this distance
         :rtype: string
         """
-        if self == XCDistance.FifteenHundred:
-            return "1500m"
-        if self == XCDistance.OneMile:
-            return "1M"
-        if self == XCDistance.TwoK:
-            return "2K"
-        if self == XCDistance.TwentyEightNinety:
-            return "2890m"
-        if self == XCDistance.ThreeK:
-            return "3K"
-        if self == XCDistance.TwoMile:
-            return "2M"
-        if self == XCDistance.FourK:
-            return "4K"
-        if self == XCDistance.TwoAndHalfMile:
-            return "2.5M"
-        if self == XCDistance.ThreeMile:
-            return "3M"
-        if self == XCDistance.FiveK:
-            return "5K"
+        lookup_dict = {
+            1500: "1500m",
+            1609: "1M",
+            2000: "2K",
+            2890: "2890m",
+            3000: "3K",
+            3218: "2M",
+            4000: "4K",
+            4023: "2.5M",
+            4828: "3M",
+            5000: "5K",
+        }
 
-        raise RuntimeError("Unhandled XC distance in __str__: {}".format(self.value))
+        if self.value not in lookup_dict.keys():
+            raise RuntimeError(
+                "Unhandled XC distance in __str__: {}".format(self.value)
+            )
+
+        return lookup_dict[self.value]
 
 
 class TFDistance(Enum):
@@ -80,43 +77,31 @@ class TFDistance(Enum):
         :return: string representation of this distance
         :rtype: string
         """
-        if self == TFDistance.OneHundredMeters:
-            return "100m"
-        if self == TFDistance.TwoHundredMeters:
-            return "200m"
-        if self == TFDistance.FourHundredMeters:
-            return "400m"
-        if self == TFDistance.EightHundredMeters:
-            return "800m"
-        if self == TFDistance.FifteenHundredMeters:
-            return "1500m"
-        if self == TFDistance.ThreeK:
-            return "3000m"
-        if self == TFDistance.FourByFourRelay:
-            return "4x400m"
-        if self == TFDistance.HighJump:
-            return "HJ"
-        if self == TFDistance.ShotPut:
-            return "SP"
-        if self == TFDistance.LongJump:
-            return "LJ"
-        if self == TFDistance.FourByEightRelay:
-            return "4x800m"
-        if self == TFDistance.DistanceMedleyRelay:
-            return "DMR"
-        if self == TFDistance.SixteenHundredMeters:
-            return "1600m"
-        if self == TFDistance.OneMile:
-            return "1M"
-        if self == TFDistance.ThirtyTwoHundredMeters:
-            return "3200m"
-        if self == TFDistance.FiveK:
-            return "5000m"
-        if self == TFDistance.SprintMedleyRelay1600:
-            return "SMR 1600m 2-2-4-8"
-        if self == TFDistance.FourBy1600M:
-            return "4x1600m"
-        if self == TFDistance.FiveHundredMeters:
-            return "500m"
+        lookup_dict = {
+            1: "100m",
+            2: "200m",
+            3: "400m",
+            4: "800m",
+            5: "1500m",
+            6: "3K",
+            8: "4x400m",
+            9: "HJ",
+            12: "SP",
+            17: "LJ",
+            39: "4x800m",
+            40: "DMR",
+            52: "1600m",
+            58: "1M",
+            60: "3200m",
+            79: "5K",
+            90: "SMR 1600m 2-2-4-8",
+            95: "4x1600m",
+            120: "500m",
+        }
 
-        raise RuntimeError("Unhandled TF distance in __str__: {}".format(self.value))
+        if self.value not in lookup_dict.keys():
+            raise RuntimeError(
+                "Unhandled TF distance in __str__: {}".format(self.value)
+            )
+
+        return lookup_dict[self.value]
