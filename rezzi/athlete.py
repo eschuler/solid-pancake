@@ -2,9 +2,11 @@
 
 import argparse
 import copy
+import os
 from tabulate import tabulate
 
 # local imports
+from fonts import Font, printc
 from result import ResultType
 from meet import Meet
 from session import Session, ATHLETIC_NET_EMAIL, ATHLETIC_NET_PW
@@ -221,6 +223,73 @@ class Athlete:
 
         return tabulate(table_data, headers="firstrow")
 
+    def output_to_csv(self, output_dir):
+        """
+        Outputs the athlete's data to CSV
+
+        :param output_dir: path to output directory
+        :type output_dir: string
+        """
+        # create the directory if it doesn't exist
+        if not os.path.exists(output_dir):
+            printc("Output directory does not exist; creating it now", Font.Bold)
+            os.makedirs(output_dir)
+            printc("{} created".format(output_dir), Font.Green)
+
+        # output file is lastname_firstname.csv
+        output_file = os.path.join(
+            output_dir,
+            "{}_{}.csv".format(self.last_name.lower(), self.first_name.lower()),
+        )
+
+        header = ["Sport", "Date", "Meet", "Distance", "Pl", "Time", "PR", "SB"]
+
+        results_lists = [self.xc_results, self.tf_results]
+        results_labels = ["XC", "TF"]
+
+        # start writing
+        with open(output_file, "w") as outfile:
+            outfile.write(",".join(header) + "\n")
+
+            for i in range(len(results_lists)):
+                results_list = results_lists[i]
+                results_label = results_labels[i]
+
+                for result in results_list:
+                    date = ""
+                    if result.datetime is not None:
+                        date = result.datetime.strftime("%m/%d/%Y")
+
+                    # mark if this row is a PR
+                    pr_str = ""
+                    if result.personal_best:
+                        pr_str = "Y"
+
+                    # mark if this row is a SB
+                    sb_str = ""
+                    if result.season_best:
+                        sb_str = "Y"
+
+                    # get meet info
+                    meet_name = ""
+                    if result.meet_id in self.xc_meet_info.keys():
+                        meet_name = self.xc_meet_info[result.meet_id].meet_name
+                    elif result.meet_id in self.tf_meet_info.keys():
+                        meet_name = self.tf_meet_info[result.meet_id].meet_name
+
+                    # output the data
+                    line = "{},{},{},{},{},{},{},{}\n".format(
+                        results_label,
+                        date,
+                        meet_name,
+                        result.distance,
+                        result.place,
+                        result.time,
+                        pr_str,
+                        sb_str,
+                    )
+                    outfile.write(line)
+
 
 if __name__ == "__main__":  # pragma: no cover
 
@@ -230,29 +299,38 @@ if __name__ == "__main__":  # pragma: no cover
         "--id",
         help="athlete ID on athletic.net",
         dest="athlete_id",
-        # default=ATHLETE_ID_ERIC,
-        default=ATHLETE_ID_GRIFF,
+        default=ATHLETE_ID_ERIC,
+        # default=ATHLETE_ID_GRIFF,
     )
+
+    parser.add_argument("-o", "--output", help="path to desired output directory")
     args = parser.parse_args()
 
+    # initialize the athlete object
     a = Athlete(args.athlete_id)
     a.fetch_data(ResultType.XC_RESULT)
     a.fetch_data(ResultType.TF_RESULT)
 
-    formatted_xc_results = a.format_results(ResultType.XC_RESULT)
-    line_length = len(formatted_xc_results.split("\n")[1])
+    # if no output file is desired, print data to the console
+    if args.output is None:
+        formatted_xc_results = a.format_results(ResultType.XC_RESULT)
+        line_length = len(formatted_xc_results.split("\n")[1])
 
-    print()
-    print("-" * line_length)
-    print("{} XC Results".format(a.full_name).center(line_length))
-    print("-" * line_length)
-    print(formatted_xc_results + "\n")
+        print()
+        print("-" * line_length)
+        print("{} XC Results".format(a.full_name).center(line_length))
+        print("-" * line_length)
+        print(formatted_xc_results + "\n")
 
-    formatted_tf_results = a.format_results(ResultType.TF_RESULT)
-    line_length = len(formatted_tf_results.split("\n")[1])
+        formatted_tf_results = a.format_results(ResultType.TF_RESULT)
+        line_length = len(formatted_tf_results.split("\n")[1])
 
-    print()
-    print("-" * line_length)
-    print("{} TF Results".format(a.full_name).center(line_length))
-    print("-" * line_length)
-    print(formatted_tf_results + "\n")
+        print()
+        print("-" * line_length)
+        print("{} TF Results".format(a.full_name).center(line_length))
+        print("-" * line_length)
+        print(formatted_tf_results + "\n")
+
+    else:
+        output_dir = os.path.abspath(args.output)
+        a.output_to_csv(output_dir)
