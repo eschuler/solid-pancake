@@ -43,11 +43,13 @@ jobs:
     - name: Test with coverage/unittest
       run: |
         cd rezzi
+        
         rm -f env.py
         ./generate_env.py
         sed -i -e 's/ATHLETIC_NET_EMAIL = ""/ATHLETIC_NET_EMAIL = "${{ secrets.ATHLETIC_EMAIL }}"/' env.py
-        cat env.py
         sed -i -e 's/ATHLETIC_NET_PW = ""/ATHLETIC_NET_PW = "${{ secrets.ATHLETIC_PW }}"/' env.py
-        cd rezzi/tests
+        cat env.py
+        
+        cd tests
         python -m coverage run --omit env.py --omit fonts.py -m unittest -v
         python -m coverage report
