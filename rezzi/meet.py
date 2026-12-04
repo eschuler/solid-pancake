@@ -1,9 +1,9 @@
 from datetime import datetime
 
 
-class XCMeet:
+class Meet:
     """
-    Contains XC meet information
+    Contains XC/TF meet information
     """
 
     def __init__(self):

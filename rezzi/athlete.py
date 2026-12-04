@@ -5,11 +5,14 @@ import copy
 from tabulate import tabulate
 
 # local imports
+from result import ResultType
+from meet import Meet
 from session import *
-from xc_meet import XCMeet
+from tf_result import TFResult
 from xc_result import XCResult
 
 ATHLETE_ID_ERIC = 746445
+ATHLETE_ID_GRIFF = 27105567
 
 BASE_URL = "https://www.athletic.net/api/v1/"
 
@@ -58,10 +61,18 @@ class Athlete:
         self.http_session = Session()
         self.http_session.authenticate(ATHLETIC_NET_EMAIL, ATHLETIC_NET_PW)
 
-    def fetch_data(self):
+        self.xc_results = []
+        self.tf_results = []
+
+        self.xc_meet_info = {}
+        self.tf_meet_info = {}
+
+    def fetch_data(self, result_type):
         """
         Fetches athlete data from athletic.net
 
+        :param result_type: type of results to fetch
+        :type result_type: ResultType
         :return: JSON data from athletic.net
         :rtype: dict
         """
@@ -69,8 +80,11 @@ class Athlete:
         params = copy.deepcopy(athlete_params)
         params["athleteId"] = self.id
 
-        # todo make these configurable
-        params["sport"] = "xc"
+        if result_type == ResultType.XC_RESULT:
+            params["sport"] = "xc"
+        elif result_type == ResultType.TF_RESULT:
+            params["sport"] = "tf"
+
         # params["level"] = LEVEL_HS
 
         # query athletic.net
@@ -86,77 +100,119 @@ class Athlete:
                 self.full_name = "{} {}".format(self.first_name, self.last_name)
 
             if "meets" in json_data and json_data["meets"] is not None:
-                self.parse_xc_meet_info(json_data["meets"])
+                self.parse_meet_info(result_type, json_data["meets"])
 
             if "resultsXC" in json_data and json_data["resultsXC"] is not None:
-                self.parse_xc_results(json_data["resultsXC"])
-            else:  # pragma: no cover
-                print("resultsXC not in {}!".format(json_data.keys()))
+                self.parse_results(result_type, json_data["resultsXC"])
+
+            if "resultsTF" in json_data and json_data["resultsTF"] is not None:
+                self.parse_results(result_type, json_data["resultsTF"])
 
         return {}
 
-    def parse_xc_meet_info(self, meet_data):
+    def parse_meet_info(self, result_type, meet_data):
         """
         Parses XC meet info from athlete bio data
 
+        :param result_type: type of results to fetch
+        :type result_type: ResultType
         :param xc_result_data: XC result data
         :type xc_result_data: list
         """
-        self.xc_meet_info = {}
+        if result_type == ResultType.XC_RESULT:
+            self.xc_meet_info = {}
+        elif result_type == ResultType.TF_RESULT:
+            self.tf_meet_info = {}
 
         for meet_id, meet_data in meet_data.items():
-            xc_meet = XCMeet()
-            xc_meet.populate_from_dict(meet_data)
-            self.xc_meet_info[int(meet_id)] = xc_meet
+            meet = Meet()
+            meet.populate_from_dict(meet_data)
 
-    def parse_xc_results(self, xc_result_data):
+            if result_type == ResultType.XC_RESULT:
+                self.xc_meet_info[int(meet_id)] = meet
+            elif result_type == ResultType.TF_RESULT:
+                self.tf_meet_info[int(meet_id)] = meet
+
+    def parse_results(self, result_type, result_data):
         """
-        Parses XC results from athlete bio data
+        Parses XC/TF results from athlete bio data
 
-        :param xc_result_data: XC result data
-        :type xc_result_data: list
+        :param result_type: type of results being parsed
+        :type result_type: ResultType
+        :param result_data: result data
+        :type result_data: list
         """
-        self.xc_results = []
+        if result_type == ResultType.XC_RESULT:
+            self.xc_results = []
+        elif result_type == ResultType.TF_RESULT:
+            self.tf_results = []
 
-        for item in xc_result_data:
-            xc_result = XCResult()
-            xc_result.populate_from_dict(item)
-            self.xc_results.append(xc_result)
+        for item in result_data:
 
-    def format_xc_results(self):  # pragma: no cover
+            if result_type == ResultType.XC_RESULT:
+                xc_result = XCResult()
+                xc_result.populate_from_dict(item)
+                self.xc_results.append(xc_result)
+
+            elif result_type == ResultType.TF_RESULT:
+                tf_result = TFResult()
+                tf_result.populate_from_dict(item)
+                self.tf_results.append(tf_result)
+
+    def format_results(self, result_type):  # pragma: no cover
         """
-        Formats XC results for this athlete
+        Formats XC/TF results for this athlete
 
+        :param result_type: type of results to format
+        :type result_type: ResultType
         :return: formatted string in table format
         :rtype: string
         """
         table_data = [["Date", "Meet", "Distance", "Pl", "Time", "PR", "SB"]]
 
-        for xc_result in self.xc_results:
+        if result_type == ResultType.XC_RESULT:
+            data_to_format = self.xc_results
+        else:
+            data_to_format = self.tf_results
+
+        for result in data_to_format:
 
             # mark if this row is a PR
             pr_str = ""
-            if xc_result.personal_best:
+            if result.personal_best:
                 pr_str = "Y"
 
             # mark if this row is a SB
             sb_str = ""
-            if xc_result.season_best:
+            if result.season_best:
                 sb_str = "Y"
 
             # get meet info
             meet_name = ""
-            if xc_result.meet_id in self.xc_meet_info.keys():
-                meet_name = self.xc_meet_info[xc_result.meet_id].meet_name
+            if result.meet_id in self.xc_meet_info.keys():
+                meet_name = self.xc_meet_info[result.meet_id].meet_name
+            elif result.meet_id in self.tf_meet_info.keys():
+                meet_name = self.tf_meet_info[result.meet_id].meet_name
+
+            distance = ""
+
+            if result.type == ResultType.XC_RESULT:
+                distance = result.distance
+            elif result.type == ResultType.TF_RESULT:
+                distance = result.distance
+
+            date = ""
+            if result.datetime is not None:
+                date = result.datetime.strftime("%m/%d/%Y")
 
             # new row in the table
             table_data.append(
                 [
-                    xc_result.datetime.strftime("%m/%d/%Y"),
+                    date,
                     meet_name,
-                    xc_result.distance,
-                    xc_result.place,
-                    xc_result.time,
+                    distance,
+                    result.place,
+                    result.time,
                     pr_str,
                     sb_str,
                 ]
@@ -173,18 +229,29 @@ if __name__ == "__main__":  # pragma: no cover
         "--id",
         help="athlete ID on athletic.net",
         dest="athlete_id",
-        default=ATHLETE_ID_ERIC,
+        # default=ATHLETE_ID_ERIC,
+        default=ATHLETE_ID_GRIFF,
     )
     args = parser.parse_args()
 
     a = Athlete(args.athlete_id)
-    a.fetch_data()
+    a.fetch_data(ResultType.XC_RESULT)
+    a.fetch_data(ResultType.TF_RESULT)
 
-    formatted_xc_results = a.format_xc_results()
-    line_length = len(formatted_xc_results.split("\n")[0])
+    formatted_xc_results = a.format_results(ResultType.XC_RESULT)
+    line_length = len(formatted_xc_results.split("\n")[1])
 
     print()
     print("-" * line_length)
     print("{} XC Results".format(a.full_name).center(line_length))
     print("-" * line_length)
-    print(a.format_xc_results() + "\n")
+    print(formatted_xc_results + "\n")
+
+    formatted_tf_results = a.format_results(ResultType.TF_RESULT)
+    line_length = len(formatted_tf_results.split("\n")[1])
+
+    print()
+    print("-" * line_length)
+    print("{} TF Results".format(a.full_name).center(line_length))
+    print("-" * line_length)
+    print(formatted_tf_results + "\n")

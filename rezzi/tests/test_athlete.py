@@ -31,13 +31,14 @@ class TestAthlete(unittest.TestCase):
             Athlete("foo")
 
     def test_fetch(self):
-        self.ath1.fetch_data()
+        self.ath1.fetch_data(ResultType.XC_RESULT)
+        self.ath1.fetch_data(ResultType.TF_RESULT)
 
         self.assertEqual(self.ath1.first_name, "Eric")
         self.assertEqual(self.ath1.last_name, "Schuler")
         self.assertEqual(self.ath1.full_name, "Eric Schuler")
 
-        self.invalid_ath.fetch_data()
+        self.invalid_ath.fetch_data(ResultType.XC_RESULT)
         # self.assertEqual(self.a1., "")
         # self.assertEqual(self.a1., "")
         # self.assertEqual(self.a1., "")
