@@ -24,7 +24,7 @@ class TestSesssion(unittest.TestCase):
         s.authenticate(ATHLETIC_NET_EMAIL, ATHLETIC_NET_PW)
 
         if os.path.exists(temp_path):
-            shutil.copy(temp_path, env_file_path)
+            shutil.move(temp_path, env_file_path)
 
     def test_init(self):
         s = Session()
