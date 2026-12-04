@@ -50,15 +50,38 @@ class TestAthlete(unittest.TestCase):
         # self.assertEqual(self.a1., "")
 
     def test_output(self):
-        temp_dir = os.path.join(this_dir, "temp-outputs")
-        self.ath1.output_to_csv(temp_dir)
 
+        temp_dir = os.path.join(this_dir, "temp-outputs")
+
+        # test outputting to CSV
         expected_file = os.path.join(
             temp_dir,
             "{}_{}.csv".format(
                 self.ath1.last_name.lower(), self.ath1.first_name.lower()
             ),
         )
+
+        # test invalid input to function
+        with self.assertRaises(RuntimeError):
+            self.ath1.output_to_file(temp_dir, "badext")
+
+        self.ath1.output_to_file(temp_dir, "csv")
         self.assertTrue(os.path.exists(expected_file))
+
+        # test outputting to JSON
+        self.ath1.output_to_file(temp_dir, "json")
+
+        for result_type in ResultType:
+            expected_file = os.path.join(
+                temp_dir,
+                "{}_{}_{}.json".format(
+                    self.ath1.last_name.lower(),
+                    self.ath1.first_name.lower(),
+                    result_type.get_short_name(),
+                ),
+            )
+
+            # ensure the file was created
+            self.assertTrue(os.path.exists(expected_file))
 
         shutil.rmtree(temp_dir)

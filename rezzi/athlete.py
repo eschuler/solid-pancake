@@ -2,6 +2,7 @@
 
 import argparse
 import copy
+import json
 import os
 from tabulate import tabulate
 
@@ -64,6 +65,11 @@ class Athlete:
         self.http_session = Session()
         self.http_session.authenticate(ATHLETIC_NET_EMAIL, ATHLETIC_NET_PW)
 
+        # raw JSON results from GET request on athlete bio data
+        self.raw_json_data = {}
+        for result_type in ResultType:
+            self.raw_json_data[result_type] = {}
+
         self.xc_results = []
         self.tf_results = []
 
@@ -96,6 +102,9 @@ class Athlete:
         # if successful, return the JSON data
         if response.ok:
             json_data = response.json()
+
+            # store raw JSON data
+            self.raw_json_data[result_type] = json_data
 
             if "athlete" in json_data and json_data["athlete"] is not None:
                 self.first_name = json_data["athlete"]["FirstName"]
@@ -223,18 +232,35 @@ class Athlete:
 
         return tabulate(table_data, headers="firstrow")
 
-    def output_to_csv(self, output_dir):
+    def output_to_json(self, output_dir):
         """
-        Outputs the athlete's data to CSV
+        Outputs the athlete's data to a JSON file
 
         :param output_dir: path to output directory
         :type output_dir: string
         """
-        # create the directory if it doesn't exist
-        if not os.path.exists(output_dir):
-            printc("Output directory does not exist; creating it now", Font.Bold)
-            os.makedirs(output_dir)
-            printc("{} created".format(output_dir), Font.Green)
+
+        # output separate files for XC and TF
+        for result_type in ResultType:
+            file_path = os.path.join(
+                output_dir,
+                "{}_{}_{}.json".format(
+                    self.last_name.lower(),
+                    self.first_name.lower(),
+                    result_type.get_short_name(),
+                ),
+            )
+
+            with open(file_path, "w") as outfile:
+                outfile.write(json.dumps(self.raw_json_data[result_type]))
+
+    def output_to_csv(self, output_dir):
+        """
+        Outputs the athlete's data to a CSV file
+
+        :param output_dir: path to output directory
+        :type output_dir: string
+        """
 
         # output file is lastname_firstname.csv
         output_file = os.path.join(
@@ -290,6 +316,35 @@ class Athlete:
                     )
                     outfile.write(line)
 
+    def output_to_file(self, output_dir, file_format="csv"):
+        """
+        Outputs the athlete's data to a file
+
+        :param output_dir: path to output directory
+        :type output_dir: string
+        :param file_format: output file format
+        :type file_format: string
+        """
+
+        valid_file_formats = ["csv", "json"]
+
+        # ensure the input file format is valid
+        if file_format not in valid_file_formats:
+            raise RuntimeError(
+                "Athlete::output_to_file - invalid file format: {}".format(file_format)
+            )
+
+        # create the directory if it doesn't exist
+        if not os.path.exists(output_dir):
+            printc("Output directory does not exist; creating it now", Font.Bold)
+            os.makedirs(output_dir)
+            printc("{} created".format(output_dir), Font.Green)
+
+        if file_format == "json":
+            self.output_to_json(output_dir)
+        else:
+            self.output_to_csv(output_dir)
+
 
 if __name__ == "__main__":  # pragma: no cover
 
@@ -304,6 +359,17 @@ if __name__ == "__main__":  # pragma: no cover
     )
 
     parser.add_argument("-o", "--output", help="path to desired output directory")
+
+    # output file format options
+    format_options = ["csv", "json"]
+    parser.add_argument(
+        "-f",
+        "--format",
+        help="output file format",
+        choices=format_options,
+        default=format_options[0],
+    )
+
     args = parser.parse_args()
 
     # initialize the athlete object
@@ -333,4 +399,4 @@ if __name__ == "__main__":  # pragma: no cover
 
     else:
         output_dir = os.path.abspath(args.output)
-        a.output_to_csv(output_dir)
+        a.output_to_file(output_dir, args.format)
