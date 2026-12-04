@@ -57,4 +57,4 @@ jobs:
         
         cd tests
         python -m coverage run --omit env.py --omit fonts.py -m unittest -v
-        python -m coverage report
+        python -m coverage report --fail-under 100

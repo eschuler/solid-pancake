@@ -8,7 +8,7 @@ python -m coverage run --omit env.py --omit fonts.py -m unittest -v
 echo
 
 # generate coverage HTML documentation
-python -m coverage html
+python -m coverage html --fail-under=100
 
 # move to publicly accessible web interface
 echo "Moving HTML files to ~/public_html/tests"
