@@ -47,7 +47,7 @@ def font_format(msg, font=None):
     :param font: ANSI font codes in which to print
     :type font: Font or list of Font
     """
-    if type(font) == list:
+    if type(font) is list:
         font = ";".join(font)
 
     if font:

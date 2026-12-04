@@ -1,5 +1,4 @@
 import os
-import shutil
 import sys
 import unittest
 
@@ -8,7 +7,7 @@ this_dir = os.path.dirname(this_script)
 upper_dir = os.path.dirname(this_dir)
 sys.path.append(upper_dir)
 
-from fonts import *
+from fonts import Font, font_format, printc
 
 
 class TestFonts(unittest.TestCase):
