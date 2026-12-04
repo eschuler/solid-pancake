@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.9", "3.10", "3.11"]
+        python-version: ["3.10", "3.11"]
 
     steps:
     - uses: actions/checkout@v4
@@ -24,12 +24,14 @@ jobs:
       uses: actions/setup-python@v3
       with:
         python-version: ${{ matrix.python-version }}
+    
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
-        python -m pip install coverage flake8 pytest requests tabulate
+        python -m pip install black coverage flake8 pytest requests tabulate
         if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-    - name: Lint with flake8
+   
+    - name: Lint with flake8 and black
       run: |
         # stop the build if there are Python syntax errors or undefined names
         flake8 rezzi --count --select=E9,F63,F7,F82 --show-source --statistics
@@ -40,15 +42,18 @@ jobs:
         flake8 fonts --count --select=E9,F63,F7,F82 --show-source --statistics
         # exit-zero treats all errors as warnings. The GitHub editor is 127 chars wide
         flake8 fonts --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+
+        black --check fonts rezzi
+    
     - name: Test with coverage/unittest
       run: |
         cd rezzi
-        
+
+        # generate the env.py file with athletic.net credentials
         rm -f env.py
         ./generate_env.py
         sed -i -e 's/ATHLETIC_NET_EMAIL = ""/ATHLETIC_NET_EMAIL = "${{ secrets.ATHLETIC_EMAIL }}"/' env.py
         sed -i -e 's/ATHLETIC_NET_PW = ""/ATHLETIC_NET_PW = "${{ secrets.ATHLETIC_PW }}"/' env.py
-        cat env.py
         
         cd tests
         python -m coverage run --omit env.py --omit fonts.py -m unittest -v
