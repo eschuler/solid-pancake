@@ -3,7 +3,7 @@
 import copy
 
 # local imports
-from fonts import Font, printc
+# from fonts import Font, printc
 from result import ResultType
 from session import Session, ATHLETIC_NET_EMAIL, ATHLETIC_NET_PW
 from utils_athletic import BASE_URL, HEADERS
