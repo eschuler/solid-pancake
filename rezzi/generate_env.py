@@ -20,7 +20,6 @@ template = """{sep}
 # define your athletic.net login credentials here
 ATHLETIC_NET_EMAIL = ""
 ATHLETIC_NET_PW = ""
-
 """.format(sep="#" * 80)
 
 # don't overwrite the file if it already exists
