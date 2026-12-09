@@ -12,7 +12,7 @@ from result import ResultType
 from meet import Meet
 from session import Session, ATHLETIC_NET_EMAIL, ATHLETIC_NET_PW
 from tf_result import TFResult
-from utils_athletic import BASE_URL, HEADERS
+from utils.athletic import BASE_URL, HEADERS
 from xc_result import XCResult
 
 ATHLETE_ID_ERIC = 746445
@@ -69,6 +69,19 @@ class Athlete:
 
         self.xc_meet_info = {}
         self.tf_meet_info = {}
+
+    def set_name(self, first_name, last_name):
+        """
+        Helper function for setting name variables
+
+        :param first_name: first name of athlete
+        :type first_name: string
+        :param last_name: last name of athlete
+        :type last_name: string
+        """
+        self.first_name = first_name
+        self.last_name = last_name
+        self.full_name = " ".join([first_name, last_name])
 
     def fetch_data(self, result_type):
         """

@@ -3,6 +3,7 @@
 import copy
 
 # local imports
+from athlete import Athlete
 from distance import XCDistance
 from session import Session, ATHLETIC_NET_EMAIL, ATHLETIC_NET_PW
 from utils.athletic import BASE_URL, HEADERS
@@ -120,13 +121,40 @@ class XCSeasonBest:
 
         return list(unique_distances.keys())
 
+    def get_athletes(self):
+        """
+        Gets list of athletes from the data
+
+        :return: list of athlete data
+        :rtype: list of Athlete
+        """
+
+        athletes = {}
+        return_val = []
+
+        for result in self.raw_json_data["results"]:
+            athlete_id = result["IDAthlete"]
+
+            if athlete_id in athletes.keys():
+                continue
+
+            athlete_obj = Athlete(athlete_id)
+            athlete_obj.set_name(result["FirstName"], result["LastName"])
+
+            athletes[athlete_id] = athlete_obj
+            return_val.append(athlete_obj)
+
+        return return_val
+
 
 if __name__ == "__main__":  # pragma: no cover
 
     # for season in [2026, 2024, 2010]:
-    for season in range(2002, 2027):
+    for season in [2010, 2026]:
         print(season)
         xcsb = XCSeasonBest(19911, season)
         xcsb.fetch_data()
-        print(xcsb.get_unique_distances())
+        athletes = xcsb.get_athletes()
+        for a in athletes:
+            print(a.full_name)
         print()

@@ -6,7 +6,7 @@ import copy
 # from fonts import Font, printc
 from result import ResultType
 from session import Session, ATHLETIC_NET_EMAIL, ATHLETIC_NET_PW
-from utils_athletic import BASE_URL, HEADERS
+from utils.athletic import BASE_URL, HEADERS
 
 # API endpoint for team data
 TEAM_URL = BASE_URL + "TeamNav/Team"

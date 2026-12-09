@@ -59,3 +59,7 @@ class TestXCSeasonBest(unittest.TestCase):
 
             unique_dist = xc_season_best.get_unique_distances()
             self.assertEqual(unique_dist, self.expected_distances[season])
+
+    def test_get_athletes(self):
+        athletes_2010 = self.xc_season_bests[2010].get_athletes()
+        self.assertEqual(athletes_2010[0].full_name, "Eric Schuler")
