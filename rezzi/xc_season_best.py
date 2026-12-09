@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+
+import copy
+
+# local imports
+from distance import XCDistance
+from session import Session, ATHLETIC_NET_EMAIL, ATHLETIC_NET_PW
+from utils.athletic import BASE_URL, HEADERS
+from utils.conversions import MILES_TO_METERS
+
+# API endpoint for athlete data
+SEASON_BEST_URL = BASE_URL + "TeamHome/GetSeasonBest"
+athlete_params = {
+    "teamId": 0,
+    "seasonId": 0,
+}
+
+
+class XCSeasonBest:
+    """
+    Contains functionality to interact with the GetSeasonBest athletic.net API endpoint
+
+    :param team_id: team ID number
+    :type team_id: int
+    :param season: season (4 digit year)
+    :type season: int
+    """
+
+    def __init__(self, team_id, season):
+        """
+        Constructor
+        """
+
+        error_prefix = "Invalid input to XCSeasonBest()! "
+
+        if type(team_id) is not int:
+            raise RuntimeError(
+                error_prefix
+                + "ID must be an integer but was passed in as {}".format(type(team_id))
+            )
+
+        if type(season) is not int:
+            raise RuntimeError(
+                error_prefix
+                + "Season must be an integer but was passed in as {}".format(
+                    type(team_id)
+                )
+            )
+
+        if season < 1000:
+            raise RuntimeError(error_prefix + "Season must be a 4 digit year")
+
+        self.team_id = team_id
+        self.season = season
+
+        self.http_session = Session()
+        self.http_session.authenticate(ATHLETIC_NET_EMAIL, ATHLETIC_NET_PW)
+
+        self.raw_json_data = {}
+
+    def fetch_data(self):
+        """
+        Fetches data from athletic.net
+        """
+
+        params = copy.deepcopy(athlete_params)
+        params["teamId"] = self.team_id
+        params["seasonId"] = self.season
+
+        # query athletic.net
+        response = self.http_session.get(
+            SEASON_BEST_URL, params=params, headers=HEADERS
+        )
+
+        # if successful, return the JSON data
+        if response.ok:
+            json_data = response.json()
+
+            self.raw_json_data = json_data
+
+            return json_data
+
+        return {}  # pragma: no cover
+
+    def get_unique_distances(self):
+        """
+        Gets unique distances in the data
+
+        :return: list of distance enum values
+        :rtype: list of XCDistance
+        """
+        unique_distances = {}
+
+        for result in self.raw_json_data["results"]:
+            curr_dist = result["Distance"]
+
+            # convert distance value to meters
+            if result["Units"] == "Miles":
+                curr_dist = curr_dist * MILES_TO_METERS
+
+            elif result["Units"] != "Meters":  # pragma: no cover
+                raise RuntimeError(
+                    "Unhandled distance unit: {}".format(result["Units"])
+                )
+
+            # convert distance to enum
+            try:
+                curr_dist_enum = XCDistance(int(curr_dist))
+            except ValueError:  # pragma: no cover
+                raise RuntimeError(
+                    "Unhandled distance value: {} {}".format(
+                        result["Distance"], result["Units"]
+                    )
+                )
+
+            if curr_dist_enum not in unique_distances.keys():
+                unique_distances[curr_dist_enum] = 0
+
+            unique_distances[curr_dist_enum] += 1
+
+        return list(unique_distances.keys())
+
+
+if __name__ == "__main__":  # pragma: no cover
+
+    # for season in [2026, 2024, 2010]:
+    for season in range(2002, 2027):
+        print(season)
+        xcsb = XCSeasonBest(19911, season)
+        xcsb.fetch_data()
+        print(xcsb.get_unique_distances())
+        print()

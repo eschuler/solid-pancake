@@ -7,8 +7,10 @@ class XCDistance(Enum):
     """
 
     FifteenHundred = 1500
+    SixteenHundred = 1600
     OneMile = 1609
     TwoK = 2000
+    OneAndHalfMile = 2414
     TwentyEightNinety = 2890
     ThreeK = 3000
     TwoMile = 3218
@@ -16,6 +18,7 @@ class XCDistance(Enum):
     TwoAndHalfMile = 4023
     ThreeMile = 4828
     FiveK = 5000
+    ThreePointThreeMile = 5310
 
     def __str__(self):  # pragma: no cover
         """
@@ -26,8 +29,10 @@ class XCDistance(Enum):
         """
         lookup_dict = {
             1500: "1500m",
+            1600: "1600m",
             1609: "1M",
             2000: "2K",
+            2414: "1.5M",
             2890: "2890m",
             3000: "3K",
             3218: "2M",
@@ -35,6 +40,7 @@ class XCDistance(Enum):
             4023: "2.5M",
             4828: "3M",
             5000: "5K",
+            5310: "3.3M",
         }
 
         if self.value not in lookup_dict.keys():
@@ -43,6 +49,15 @@ class XCDistance(Enum):
             )
 
         return lookup_dict[self.value]
+
+    def __repr__(self):  # pragma: no cover
+        """
+        Repr function
+
+        :return: string representation of this distance
+        :rtype: string
+        """
+        return self.__str__()
 
 
 class TFDistance(Enum):
