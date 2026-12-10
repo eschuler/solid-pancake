@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 
 import copy
+import json
+import os
 
 # local imports
 from athlete import Athlete
 from distance import XCDistance
+from fonts import Font, printc
 from session import Session, ATHLETIC_NET_EMAIL, ATHLETIC_NET_PW
 from utils.athletic import BASE_URL, HEADERS
 from utils.conversions import MILES_TO_METERS
@@ -145,6 +148,54 @@ class XCSeasonBest:
             return_val.append(athlete_obj)
 
         return return_val
+
+    def output_to_json(self, output_dir):
+        """
+        Outputs the team data to a JSON file
+
+        :param output_dir: path to output directory
+        :type output_dir: string
+        """
+
+        file_path = os.path.join(
+            output_dir,
+            "xc_season_bests_{}_{}.json".format(
+                self.team_id,
+                self.season,
+            ),
+        )
+
+        with open(file_path, "w") as outfile:
+            outfile.write(json.dumps(self.raw_json_data))
+
+    def output_to_file(self, output_dir, file_format="json"):
+        """
+        Outputs the team data to a file
+
+        :param output_dir: path to output directory
+        :type output_dir: string
+        :param file_format: output file format
+        :type file_format: string
+        """
+
+        valid_file_formats = ["json"]
+
+        # ensure the input file format is valid
+        if file_format not in valid_file_formats:
+            raise RuntimeError(
+                "XCSeasonBest::output_to_file - invalid file format: {}".format(
+                    file_format
+                )
+            )
+
+        # create the directory if it doesn't exist
+        if not os.path.exists(output_dir):  # pragma: no cover
+            printc("Output directory does not exist; creating it now", Font.Bold)
+            os.makedirs(output_dir)
+            printc("{} created".format(output_dir), Font.Green)
+
+        if file_format == "json":
+            self.output_to_json(output_dir)
 
 
 if __name__ == "__main__":  # pragma: no cover

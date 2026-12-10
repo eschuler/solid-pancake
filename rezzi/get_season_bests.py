@@ -168,7 +168,7 @@ class Athlete:
 
         # handle nickname i.e. "Jonathan (JT)"
         match_obj = re.match(
-            "([A-Z][a-z]*) \((.*)\)", json_data["athlete"]["FirstName"]
+            r"([A-Z][a-z]*) \((.*)\)", json_data["athlete"]["FirstName"]
         )
         if match_obj is not None:
             self.first_name = match_obj.groups()[0]
@@ -248,7 +248,7 @@ class Athlete:
             json_data = response.json()
 
             for result in json_data["resultsXC"]:
-                if result["PersonalBest"] == True:
+                if result["PersonalBest"] is True:
                     if result["Distance"] == 5000:
                         self.prs[Distance.FiveK] = result["Result"]
                     elif result["Distance"] == 4828:
@@ -307,7 +307,7 @@ class Meet:
         self.meet_id = meet_id
         self.name = name
 
-        datetime_regex = re.compile("(\d\d\d\d)-(\d\d)-(\d\d)T\d\d:\d\d:\d\d")
+        datetime_regex = re.compile(r"(\d\d\d\d)-(\d\d)-(\d\d)T\d\d:\d\d:\d\d")
 
         match_obj = datetime_regex.match(date)
 

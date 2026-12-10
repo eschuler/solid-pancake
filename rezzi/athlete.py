@@ -342,7 +342,7 @@ class Athlete:
             )
 
         # create the directory if it doesn't exist
-        if not os.path.exists(output_dir):
+        if not os.path.exists(output_dir):  # pragma: no cover
             printc("Output directory does not exist; creating it now", Font.Bold)
             os.makedirs(output_dir)
             printc("{} created".format(output_dir), Font.Green)

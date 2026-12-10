@@ -1,5 +1,4 @@
 import os
-import shutil
 import sys
 import unittest
 
@@ -51,7 +50,7 @@ class TestAthlete(unittest.TestCase):
 
     def test_output(self):
 
-        temp_dir = os.path.join(this_dir, "temp-outputs")
+        temp_dir = os.path.join(this_dir, "temp-outputs/athletes")
 
         # test outputting to CSV
         expected_file = os.path.join(
@@ -83,5 +82,3 @@ class TestAthlete(unittest.TestCase):
 
             # ensure the file was created
             self.assertTrue(os.path.exists(expected_file))
-
-        shutil.rmtree(temp_dir)

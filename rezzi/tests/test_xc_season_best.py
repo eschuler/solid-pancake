@@ -1,3 +1,4 @@
+import os
 import unittest
 
 # local imports
@@ -63,3 +64,29 @@ class TestXCSeasonBest(unittest.TestCase):
     def test_get_athletes(self):
         athletes_2010 = self.xc_season_bests[2010].get_athletes()
         self.assertEqual(athletes_2010[0].full_name, "Eric Schuler")
+
+    def test_output(self):
+        this_file = os.path.abspath(__file__)
+        this_dir = os.path.dirname(this_file)
+
+        temp_dir = os.path.join(this_dir, "test-outputs/xc-season-bests")
+
+        # test outputting to JSON
+        self.xc_season_bests[2026].output_to_file(temp_dir)
+
+        expected_file = os.path.join(
+            temp_dir,
+            "xc_season_bests_{}_2026.json".format(
+                self.team_id,
+            ),
+        )
+
+        # ensure the file was created
+        self.assertTrue(os.path.exists(expected_file))
+
+        self.assertRaises(
+            RuntimeError,
+            self.xc_season_bests[2026].output_to_file,
+            temp_dir,
+            "bad_file_type",
+        )
