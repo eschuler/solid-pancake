@@ -10,7 +10,6 @@ from tabulate import tabulate
 from fonts import Font, printc
 from result import ResultType
 from meet import Meet
-from session import Session, ATHLETIC_NET_EMAIL, ATHLETIC_NET_PW
 from tf_result import TFResult
 from utils.athletic import BASE_URL, HEADERS
 from xc_result import XCResult
@@ -56,9 +55,6 @@ class Athlete:
         self.last_name = ""
         self.full_name = ""
 
-        self.http_session = Session()
-        self.http_session.authenticate(ATHLETIC_NET_EMAIL, ATHLETIC_NET_PW)
-
         # raw JSON results from GET request on athlete bio data
         self.raw_json_data = {}
         for result_type in ResultType:
@@ -83,10 +79,12 @@ class Athlete:
         self.last_name = last_name
         self.full_name = " ".join([first_name, last_name])
 
-    def fetch_data(self, result_type):
+    def fetch_data(self, http_session, result_type):
         """
         Fetches athlete data from athletic.net
 
+        :param http_session: HTTP session
+        :type http_session: requests.Session
         :param result_type: type of results to fetch
         :type result_type: ResultType
         :return: JSON data from athletic.net
@@ -104,7 +102,7 @@ class Athlete:
         # params["level"] = LEVEL_HS
 
         # query athletic.net
-        response = self.http_session.get(ATHLETE_URL, params=params, headers=HEADERS)
+        response = http_session.get(ATHLETE_URL, params=params, headers=HEADERS)
 
         # if successful, return the JSON data
         if response.ok:

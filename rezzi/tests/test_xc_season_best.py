@@ -41,6 +41,9 @@ class TestXCSeasonBest(unittest.TestCase):
             2026: [XCDistance.TwoMile, XCDistance.ThreeMile, XCDistance.FiveK],
         }
 
+        self.this_dir = os.path.dirname(os.path.abspath(__file__))
+        self.input_file_dir = os.path.join(self.this_dir, "input_files")
+
     def test_init(self):
 
         # test invalid inputs
@@ -52,6 +55,14 @@ class TestXCSeasonBest(unittest.TestCase):
             XCSeasonBest(self.team_id, 999)
         with self.assertRaises(RuntimeError):
             XCSeasonBest(self.team_id, 0)
+
+        for season, season_best in self.xc_season_bests.items():
+            self.assertEqual(season_best.team_id, self.team_id)
+            self.assertEqual(season_best.season, season)
+            self.assertEqual(
+                season_best.json_file_name,
+                "xc_season_bests_{}_{}.json".format(self.team_id, season),
+            )
 
     def test_fetch(self):
 
@@ -65,11 +76,27 @@ class TestXCSeasonBest(unittest.TestCase):
         athletes_2010 = self.xc_season_bests[2010].get_athletes()
         self.assertEqual(athletes_2010[0].full_name, "Eric Schuler")
 
-    def test_output(self):
-        this_file = os.path.abspath(__file__)
-        this_dir = os.path.dirname(this_file)
+    def test_load_from_file(self):
+        season = 2026
+        xc_season_best_from_file = XCSeasonBest(self.team_id, season)
 
-        temp_dir = os.path.join(this_dir, "test-outputs/xc-season-bests")
+        # test bad inputs
+        self.assertRaises(TypeError, xc_season_best_from_file.load_from_file, None)
+        self.assertRaises(TypeError, xc_season_best_from_file.load_from_file, 1234)
+        self.assertRaises(
+            RuntimeError, xc_season_best_from_file.load_from_file, "foobar.json"
+        )
+
+        # test good inputs
+        xc_season_best_from_file.load_from_file(
+            os.path.join(
+                self.input_file_dir,
+                "xc_season_bests_{}_{}.json".format(self.team_id, season),
+            )
+        )
+
+    def test_output(self):
+        temp_dir = os.path.join(self.this_dir, "test-outputs/xc-season-bests")
 
         # test outputting to JSON
         self.xc_season_bests[2026].output_to_file(temp_dir)

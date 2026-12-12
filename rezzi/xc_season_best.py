@@ -4,6 +4,8 @@ import copy
 import json
 import os
 
+from datetime import datetime
+
 # local imports
 from athlete import Athlete
 from distance import XCDistance
@@ -61,6 +63,9 @@ class XCSeasonBest:
         self.http_session.authenticate(ATHLETIC_NET_EMAIL, ATHLETIC_NET_PW)
 
         self.raw_json_data = {}
+        self.json_file_name = "xc_season_bests_{}_{}.json".format(self.team_id, season)
+
+        self.current_year = datetime.now().year
 
     def fetch_data(self):
         """
@@ -85,6 +90,26 @@ class XCSeasonBest:
             return json_data
 
         return {}  # pragma: no cover
+
+    def load_from_file(self, file_path):
+        """
+        Loads JSON data from a file
+
+        :param file_path: path to JSON file with XC season best data
+        :type file_path: string
+        """
+
+        # error check inputs
+        if type(file_path) is not str:
+            raise TypeError("file_path must be a string!")
+
+        if not os.path.exists(file_path):
+            raise RuntimeError(file_path + " does not exist")
+
+        with open(file_path, "r") as infile:
+            json_data = json.load(infile)
+
+            self.raw_json_data = json_data
 
     def get_unique_distances(self):
         """
@@ -157,13 +182,7 @@ class XCSeasonBest:
         :type output_dir: string
         """
 
-        file_path = os.path.join(
-            output_dir,
-            "xc_season_bests_{}_{}.json".format(
-                self.team_id,
-                self.season,
-            ),
-        )
+        file_path = os.path.join(output_dir, self.json_file_name)
 
         with open(file_path, "w") as outfile:
             outfile.write(json.dumps(self.raw_json_data))
@@ -200,12 +219,27 @@ class XCSeasonBest:
 
 if __name__ == "__main__":  # pragma: no cover
 
+    team_id = 19911
+    data_dir = os.path.expanduser("~/data/xc_season_best/{}/".format(team_id))
+
     # for season in [2026, 2024, 2010]:
     for season in [2010, 2026]:
         print(season)
         xcsb = XCSeasonBest(19911, season)
-        xcsb.fetch_data()
+
+        cached_file = os.path.join(data_dir, xcsb.json_file_name)
+
+        if os.path.exists(cached_file):
+            print("Loading JSON from " + cached_file)
+            xcsb.load_from_file(cached_file)
+        else:
+            print("Fetching data from athletic.net")
+            xcsb.fetch_data()
+            xcsb.output_to_file(data_dir)
+
         athletes = xcsb.get_athletes()
+
         for a in athletes:
             print(a.full_name)
+
         print()
