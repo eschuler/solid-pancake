@@ -1,15 +1,10 @@
 import os
-import shutil
-import sys
 import unittest
 
-this_script = os.path.abspath(__file__)
-this_dir = os.path.dirname(this_script)
-upper_dir = os.path.dirname(this_dir)
-sys.path.append(upper_dir)
-
+# local imports
 from athlete import Athlete
 from result import ResultType
+from session import Session, ATHLETIC_NET_EMAIL, ATHLETIC_NET_PW
 
 
 class TestAthlete(unittest.TestCase):
@@ -20,6 +15,9 @@ class TestAthlete(unittest.TestCase):
         self.ath1 = Athlete(746445)
 
         self.invalid_ath = Athlete(2)
+
+        self.http_session = Session()
+        self.http_session.authenticate(ATHLETIC_NET_EMAIL, ATHLETIC_NET_PW)
 
     def test_init(self):
         self.assertEqual(self.ath1.id, self.a1_id)
@@ -32,14 +30,14 @@ class TestAthlete(unittest.TestCase):
             Athlete("foo")
 
     def test_fetch(self):
-        self.ath1.fetch_data(ResultType.XC_RESULT)
-        self.ath1.fetch_data(ResultType.TF_RESULT)
+        self.ath1.fetch_data(self.http_session, ResultType.XC_RESULT)
+        self.ath1.fetch_data(self.http_session, ResultType.TF_RESULT)
 
         self.assertEqual(self.ath1.first_name, "Eric")
         self.assertEqual(self.ath1.last_name, "Schuler")
         self.assertEqual(self.ath1.full_name, "Eric Schuler")
 
-        self.invalid_ath.fetch_data(ResultType.XC_RESULT)
+        self.invalid_ath.fetch_data(self.http_session, ResultType.XC_RESULT)
         # self.assertEqual(self.a1., "")
         # self.assertEqual(self.a1., "")
         # self.assertEqual(self.a1., "")
@@ -51,7 +49,8 @@ class TestAthlete(unittest.TestCase):
 
     def test_output(self):
 
-        temp_dir = os.path.join(this_dir, "temp-outputs")
+        this_dir = os.path.dirname(os.path.abspath(__file__))
+        temp_dir = os.path.join(this_dir, "temp-outputs/athletes")
 
         # test outputting to CSV
         expected_file = os.path.join(
@@ -83,5 +82,3 @@ class TestAthlete(unittest.TestCase):
 
             # ensure the file was created
             self.assertTrue(os.path.exists(expected_file))
-
-        shutil.rmtree(temp_dir)
