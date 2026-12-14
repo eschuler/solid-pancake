@@ -20,7 +20,7 @@ class XCDistance(Enum):
     FiveK = 5000
     ThreePointThreeMile = 5310
 
-    def __str__(self):  # pragma: no cover
+    def __str__(self):
         """
         To string function
 
@@ -43,14 +43,14 @@ class XCDistance(Enum):
             5310: "3.3M",
         }
 
-        if self.value not in lookup_dict.keys():
+        if self.value not in lookup_dict.keys():  # pragma: no cover
             raise RuntimeError(
                 "Unhandled XC distance in __str__: {}".format(self.value)
             )
 
         return lookup_dict[self.value]
 
-    def __repr__(self):  # pragma: no cover
+    def __repr__(self):
         """
         Repr function
 
