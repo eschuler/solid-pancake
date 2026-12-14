@@ -10,6 +10,7 @@ from datetime import datetime
 from athlete import Athlete
 from distance import XCDistance
 from fonts import Font, printc
+from session import Session
 from utils.athletic import BASE_URL, HEADERS
 from utils.conversions import MILES_TO_METERS
 
@@ -68,8 +69,16 @@ class XCSeasonBest:
         Fetches data from athletic.net
 
         :param http_session: HTTP session
-        :type http_session: requests.Session
+        :type http_session: Session
         """
+
+        # error check inputs
+        if not isinstance(http_session, Session):
+            raise TypeError(
+                "http_session must be requests.Session not {}!".format(
+                    type(http_session)
+                )
+            )
 
         params = copy.deepcopy(athlete_params)
         params["teamId"] = self.team_id

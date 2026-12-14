@@ -70,6 +70,11 @@ class TestXCSeasonBest(unittest.TestCase):
 
     def test_fetch(self):
 
+        # test bad inputs
+        self.assertRaises(TypeError, self.xc_season_bests[2026].fetch_data, None)
+        self.assertRaises(TypeError, self.xc_season_bests[2026].fetch_data, "")
+        self.assertRaises(TypeError, self.xc_season_bests[2026].fetch_data, 1234)
+
         for season, xc_season_best in self.xc_season_bests.items():
             xc_season_best.fetch_data(self.http_session)
 
