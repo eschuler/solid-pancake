@@ -10,7 +10,6 @@ from datetime import datetime
 from athlete import Athlete
 from distance import XCDistance
 from fonts import Font, printc
-from session import Session, ATHLETIC_NET_EMAIL, ATHLETIC_NET_PW
 from utils.athletic import BASE_URL, HEADERS
 from utils.conversions import MILES_TO_METERS
 
@@ -59,17 +58,17 @@ class XCSeasonBest:
         self.team_id = team_id
         self.season = season
 
-        self.http_session = Session()
-        self.http_session.authenticate(ATHLETIC_NET_EMAIL, ATHLETIC_NET_PW)
-
         self.raw_json_data = {}
         self.json_file_name = "xc_season_bests_{}_{}.json".format(self.team_id, season)
 
         self.current_year = datetime.now().year
 
-    def fetch_data(self):
+    def fetch_data(self, http_session):
         """
         Fetches data from athletic.net
+
+        :param http_session: HTTP session
+        :type http_session: requests.Session
         """
 
         params = copy.deepcopy(athlete_params)
@@ -77,9 +76,7 @@ class XCSeasonBest:
         params["seasonId"] = self.season
 
         # query athletic.net
-        response = self.http_session.get(
-            SEASON_BEST_URL, params=params, headers=HEADERS
-        )
+        response = http_session.get(SEASON_BEST_URL, params=params, headers=HEADERS)
 
         # if successful, return the JSON data
         if response.ok:

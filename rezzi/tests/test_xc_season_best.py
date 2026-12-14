@@ -4,6 +4,7 @@ import unittest
 # local imports
 from distance import XCDistance
 from xc_season_best import XCSeasonBest
+from session import Session, ATHLETIC_NET_EMAIL, ATHLETIC_NET_PW
 
 
 class TestXCSeasonBest(unittest.TestCase):
@@ -44,6 +45,9 @@ class TestXCSeasonBest(unittest.TestCase):
         self.this_dir = os.path.dirname(os.path.abspath(__file__))
         self.input_file_dir = os.path.join(self.this_dir, "input_files")
 
+        self.http_session = Session()
+        self.http_session.authenticate(ATHLETIC_NET_EMAIL, ATHLETIC_NET_PW)
+
     def test_init(self):
 
         # test invalid inputs
@@ -67,7 +71,7 @@ class TestXCSeasonBest(unittest.TestCase):
     def test_fetch(self):
 
         for season, xc_season_best in self.xc_season_bests.items():
-            xc_season_best.fetch_data()
+            xc_season_best.fetch_data(self.http_session)
 
             unique_dist = xc_season_best.get_unique_distances()
             self.assertEqual(unique_dist, self.expected_distances[season])
