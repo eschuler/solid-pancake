@@ -1,32 +1,189 @@
+import copy
+
 from datetime import datetime
+
+# local imports
+from result import ResultType
+from session import Session
+from utils.athletic import BASE_URL, HEADERS
+
+MEET_URL = BASE_URL + "Meet/GetMeetData"
+meet_params = {
+    "meetId": 0,
+    "sport": "",
+}
+
+
+class MeetLocation:
+    """
+    Contains information for a meet location
+    """
+
+    def __init__(self, location_id):
+        """
+        Constructor
+        """
+
+        # error check the inputs
+        if type(location_id) is not int or location_id < 0:
+            raise TypeError("location_id must be a positive int!")
+
+        self.id = location_id
+
+        self.name = ""
+        self.address = ""
+        self.city = ""
+        self.state = ""
+        self.zip_code = 0
+
+        self.lat = 0.0
+        self.lon = 0.0
+
+    def populate_from_meet_dict(self, meet_location_data):
+        """
+        Populates the object from JSON data from the
+        athletic.net GetMeetData endpoint
+
+        :param meet_location_data: meet location data
+        :type meet_location_data: dict
+        """
+
+        # maps JSON keys to class variable names
+        mapping = {
+            "ID": "id",
+            "Name": "name",
+            "Address": "address",
+            "City": "city",
+            "State": "state",
+            "PostalCode": "zip_code",
+            "Lat": "lat",
+            "Long": "lon",
+        }
+
+        data_type = {
+            "ID": int,
+            "Name": str,
+            "Address": str,
+            "City": str,
+            "State": str,
+            "PostalCode": int,
+            "Lat": float,
+            "Long": float,
+        }
+
+        for json_key, attr_name in mapping.items():
+            if json_key in meet_location_data.keys():
+                json_value = meet_location_data[json_key]
+
+                if data_type[json_key] is int:
+                    json_value = int(json_value)
+                elif data_type[json_key] is float:
+                    json_value = float(json_value)
+
+                setattr(self, attr_name, json_value)
 
 
 class Meet:
     """
     Contains XC/TF meet information
+
+    :param meet_id: athletic.net ID number of the meet
+    :type meet_id: int
     """
 
-    def __init__(self):
+    def __init__(self, meet_id):
         """
         Constructor
         """
-        self.meet_id = -1
+
+        # error check inputs
+        if type(meet_id) is not int or meet_id < 0:
+            raise TypeError("meet_id must be a positive int!")
+
+        self.meet_id = meet_id
         self.meet_name = ""
         self.meet_datetime = None
 
-    def populate_from_dict(self, meet_data):
+        # meet location data
+        self.location = None
+
+        self.raw_json_data = {}
+
+    def populate_from_athlete_dict(self, meet_data):
         """
         Populates the object from JSON data from an athletic.net GET request
 
         :param meet_data: meet data
         :type meet_data: dict
         """
-        if "IDMeet" in meet_data.keys():
-            self.meet_id = meet_data["IDMeet"]
-        if "MeetName" in meet_data.keys():
-            self.meet_name = meet_data["MeetName"]
-        if "EndDate" in meet_data.keys():
-            self.meet_datetime = datetime.fromisoformat(meet_data["EndDate"])
+
+        # maps JSON keys to class variable names
+        mapping = {
+            "IDMeet": "meet_id",
+            "MeetName": "meet_name",
+            "EndDate": "meet_datetime",
+        }
+
+        for json_key, attr_name in mapping.items():
+            if json_key in meet_data.keys():
+
+                attr_value = meet_data[json_key]
+
+                if json_key == "EndDate":
+                    attr_value = datetime.fromisoformat(attr_value)
+
+                setattr(self, attr_name, meet_data[json_key])
+
+    def fetch_data(self, http_session, result_type):
+        """
+        Fetches data from athletic.net
+
+        :param http_session: HTTP session
+        :type http_session: requests.Session
+        :param result_type: type of results to fetch
+        :type result_type: ResultType
+        :return: JSON data from athletic.net
+        :rtype: dict
+        """
+
+        # error check inputs
+        if type(http_session) is not Session:
+            raise TypeError("http_session must be a Session object!")
+        if type(result_type) is not ResultType:
+            raise TypeError("result_type must be a ResultType object!")
+
+        params = copy.deepcopy(meet_params)
+        params["meetId"] = self.meet_id
+
+        if result_type == ResultType.XC_RESULT:
+            params["sport"] = "xc"
+        elif result_type == ResultType.TF_RESULT:
+            params["sport"] = "tf"
+
+        # query athletic.net
+        response = http_session.get(MEET_URL, params=params, headers=HEADERS)
+
+        # if successful, return the JSON data
+        if response.ok:
+            json_data = response.json()
+
+            if json_data is not None:
+
+                # store raw JSON data
+                self.raw_json_data[result_type] = json_data
+
+                if "meet" in json_data and json_data["meet"] is not None:
+                    meet_data = json_data["meet"]
+
+                    if "Location" in meet_data.keys():
+                        location_data = meet_data["Location"]
+                        location_id = location_data["ID"]
+                        location_obj = MeetLocation(location_id)
+                        location_obj.populate_from_meet_dict(location_data)
+
+                        self.location = location_obj
+
+        return {}
 
     def __str__(self):  # pragma: no cover
         """
