@@ -24,7 +24,7 @@ class TFSeasonBest(SeasonBest):
     :type team_id: int
     :param season: season (4 digit year)
     :type season: int
-    :param is_outdoor: True if the user wants outdoor season resulst; False for indoor
+    :param is_outdoor: True if the user wants outdoor season results; False for indoor
     :type is_outdoor: bool
     """
 

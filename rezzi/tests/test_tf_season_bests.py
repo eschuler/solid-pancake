@@ -71,7 +71,7 @@ class TestTFSeasonBest(unittest.TestCase):
         self.assertEqual(len(athletes_2010), 84)
 
     def test_load_from_file(self):
-        season = 2026
+        season = 2011
         tf_season_best_from_file = TFSeasonBest(self.team_id, season)
 
         # test bad inputs
@@ -82,12 +82,12 @@ class TestTFSeasonBest(unittest.TestCase):
         )
 
         # test good inputs
-        # tf_season_best_from_file.load_from_file(
-        #     os.path.join(
-        #         self.input_file_dir,
-        #         "tf_season_bests_{}_{}.json".format(self.team_id, season),
-        #     )
-        # )
+        tf_season_best_from_file.load_from_file(
+            os.path.join(
+                self.input_file_dir,
+                "tf_season_bests_{}_{}.json".format(self.team_id, season),
+            )
+        )
 
     def test_output(self):
         temp_dir = os.path.join(self.this_dir, "test-outputs/tf-season-bests")

@@ -6,7 +6,7 @@ rm -rf ~/public_html/tests/htmlcov
 mkdir test-outputs
 
 # run unit tests
-python -m coverage run --omit env.py --omit fonts.py -m unittest -v
+python -m coverage run --omit env.py --omit fonts.py -m unittest -vb
 echo
 
 # generate coverage HTML documentation
