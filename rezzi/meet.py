@@ -1,4 +1,3 @@
-
 import copy
 import json
 import os
@@ -223,7 +222,6 @@ class Meet:
 
                     self.populate_from_meet_dict(meet_data)
 
-
         return {}
 
     def output_to_json(self, output_dir):
@@ -238,7 +236,9 @@ class Meet:
         if type(output_dir) is not str:
             raise TypeError("output_dir must be a string!")
 
-        file_name = "{}_{}.json".format(self.meet_id, self.meet_name.replace(" ", "_").lower())
+        file_name = "{}_{}.json".format(
+            self.meet_id, self.meet_name.replace(" ", "_").lower()
+        )
         file_path = os.path.join(output_dir, file_name)
 
         with open(file_path, "w") as outfile:

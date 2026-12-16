@@ -1,4 +1,3 @@
-
 import os
 import unittest
 
@@ -45,15 +44,24 @@ class TestMeet(unittest.TestCase):
 
         # test bad inputs
         self.assertRaises(TypeError, self.xc_states_2007.fetch_data, None, None)
-        self.assertRaises(TypeError, self.xc_states_2007.fetch_data, None, ResultType.XC_RESULT)
-        self.assertRaises(TypeError, self.xc_states_2007.fetch_data, 1234, ResultType.XC_RESULT)
-        self.assertRaises(TypeError, self.xc_states_2007.fetch_data, self.http_session, None)
+        self.assertRaises(
+            TypeError, self.xc_states_2007.fetch_data, None, ResultType.XC_RESULT
+        )
+        self.assertRaises(
+            TypeError, self.xc_states_2007.fetch_data, 1234, ResultType.XC_RESULT
+        )
+        self.assertRaises(
+            TypeError, self.xc_states_2007.fetch_data, self.http_session, None
+        )
 
         # test good inputs
 
         self.xc_states_2007.fetch_data(self.http_session, ResultType.XC_RESULT)
         self.assertEqual(self.xc_states_2007.meet_id, self.meet_id1)
-        self.assertEqual(self.xc_states_2007.meet_name, "2007 Maryland State Cross Country Championships")
+        self.assertEqual(
+            self.xc_states_2007.meet_name,
+            "2007 Maryland State Cross Country Championships",
+        )
         self.assertEqual(self.xc_states_2007.season_id, 2007)
         self.assertEqual(self.xc_states_2007.owner_id, 22651)
         self.assertEqual(self.xc_states_2007.meet_datetime, datetime(2007, 11, 10))
@@ -70,7 +78,9 @@ class TestMeet(unittest.TestCase):
 
         self.ee_gator_2026.fetch_data(self.http_session, ResultType.TF_RESULT)
         self.assertEqual(self.ee_gator_2026.meet_id, self.meet_id2)
-        self.assertEqual(self.ee_gator_2026.meet_name, "2026 Emerging Elite & Gator Invitational")
+        self.assertEqual(
+            self.ee_gator_2026.meet_name, "2026 Emerging Elite & Gator Invitational"
+        )
         self.assertEqual(self.ee_gator_2026.season_id, 2026)
         self.assertEqual(self.ee_gator_2026.owner_id, 82053)
         self.assertEqual(self.ee_gator_2026.meet_datetime, datetime(2026, 4, 26))
@@ -95,7 +105,16 @@ class TestMeet(unittest.TestCase):
 
         for meet in [self.xc_states_2007, self.ee_gator_2026]:
             meet.output_to_json(temp_dir)
-            self.assertTrue(os.path.exists(os.path.join(temp_dir, "{}_{}.json".format(meet.meet_id, meet.meet_name.replace(" ", "_").lower()))))
+            self.assertTrue(
+                os.path.exists(
+                    os.path.join(
+                        temp_dir,
+                        "{}_{}.json".format(
+                            meet.meet_id, meet.meet_name.replace(" ", "_").lower()
+                        ),
+                    )
+                )
+            )
 
     def test_output_to_json(self):
 
