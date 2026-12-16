@@ -1,3 +1,5 @@
+
+import os
 import unittest
 
 from datetime import datetime
@@ -50,6 +52,8 @@ class TestMeet(unittest.TestCase):
         # test good inputs
 
         self.xc_states_2007.fetch_data(self.http_session, ResultType.XC_RESULT)
+        self.assertEqual(self.xc_states_2007.meet_id, self.meet_id1)
+        self.assertEqual(self.xc_states_2007.meet_name, "2007 Maryland State Cross Country Championships")
         self.assertEqual(self.xc_states_2007.season_id, 2007)
         self.assertEqual(self.xc_states_2007.owner_id, 22651)
         self.assertEqual(self.xc_states_2007.meet_datetime, datetime(2007, 11, 10))
@@ -65,6 +69,8 @@ class TestMeet(unittest.TestCase):
         self.assertEqual(self.xc_states_2007.location.lon, -76.6590156)
 
         self.ee_gator_2026.fetch_data(self.http_session, ResultType.TF_RESULT)
+        self.assertEqual(self.ee_gator_2026.meet_id, self.meet_id2)
+        self.assertEqual(self.ee_gator_2026.meet_name, "2026 Emerging Elite & Gator Invitational")
         self.assertEqual(self.ee_gator_2026.season_id, 2026)
         self.assertEqual(self.ee_gator_2026.owner_id, 82053)
         self.assertEqual(self.ee_gator_2026.meet_datetime, datetime(2026, 4, 26))
@@ -80,3 +86,19 @@ class TestMeet(unittest.TestCase):
         self.assertEqual(self.ee_gator_2026.location.zip_code, 20759)
         self.assertEqual(self.ee_gator_2026.location.lat, 39.1517279)
         self.assertEqual(self.ee_gator_2026.location.lon, -76.913347)
+
+        # output to file
+        this_dir = os.path.dirname(os.path.abspath(__file__))
+        temp_dir = os.path.join(this_dir, "temp-outputs/meets")
+        if not os.path.exists(temp_dir):  # pragma: no cover
+            os.mkdir(temp_dir)
+
+        for meet in [self.xc_states_2007, self.ee_gator_2026]:
+            meet.output_to_json(temp_dir)
+            self.assertTrue(os.path.exists(os.path.join(temp_dir, "{}_{}.json".format(meet.meet_id, meet.meet_name.replace(" ", "_").lower()))))
+
+    def test_output_to_json(self):
+
+        # test bad inputs
+        self.assertRaises(TypeError, self.xc_states_2007.output_to_json, None)
+        self.assertRaises(TypeError, self.xc_states_2007.output_to_json, 1234)

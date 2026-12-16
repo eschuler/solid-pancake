@@ -1,4 +1,7 @@
+
 import copy
+import json
+import os
 
 from datetime import datetime
 
@@ -152,6 +155,7 @@ class Meet:
         # maps JSON keys to class variable names
         mapping = {
             "SeasonID": "season_id",
+            "Name": "meet_name",
             "OwnerID": "owner_id",
             "MeetDate": "meet_datetime",
             "StartDate": "start_datetime",
@@ -212,7 +216,7 @@ class Meet:
             if json_data is not None:
 
                 # store raw JSON data
-                self.raw_json_data[result_type] = json_data
+                self.raw_json_data = json_data
 
                 if "meet" in json_data and json_data["meet"] is not None:
                     meet_data = json_data["meet"]
@@ -221,6 +225,24 @@ class Meet:
 
 
         return {}
+
+    def output_to_json(self, output_dir):
+        """
+        Outputs the meet's data to a JSON file
+
+        :param output_dir: path to output directory
+        :type output_dir: string
+        """
+
+        # error check input
+        if type(output_dir) is not str:
+            raise TypeError("output_dir must be a string!")
+
+        file_name = "{}_{}.json".format(self.meet_id, self.meet_name.replace(" ", "_").lower())
+        file_path = os.path.join(output_dir, file_name)
+
+        with open(file_path, "w") as outfile:
+            outfile.write(json.dumps(self.raw_json_data))
 
     def __str__(self):  # pragma: no cover
         """
