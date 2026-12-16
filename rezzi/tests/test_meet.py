@@ -1,5 +1,7 @@
 import unittest
 
+from datetime import datetime
+
 # local imports
 from meet import Meet, MeetLocation
 from result import ResultType
@@ -48,6 +50,11 @@ class TestMeet(unittest.TestCase):
         # test good inputs
 
         self.xc_states_2007.fetch_data(self.http_session, ResultType.XC_RESULT)
+        self.assertEqual(self.xc_states_2007.season_id, 2007)
+        self.assertEqual(self.xc_states_2007.owner_id, 22651)
+        self.assertEqual(self.xc_states_2007.meet_datetime, datetime(2007, 11, 10))
+        self.assertEqual(self.xc_states_2007.start_datetime, datetime(2007, 11, 10))
+        self.assertEqual(self.xc_states_2007.end_datetime, datetime(2007, 11, 10))
         self.assertEqual(self.xc_states_2007.location.id, 1805)
         self.assertEqual(self.xc_states_2007.location.name, "Hereford HS")
         self.assertEqual(self.xc_states_2007.location.address, "17301 York Road")
@@ -58,6 +65,11 @@ class TestMeet(unittest.TestCase):
         self.assertEqual(self.xc_states_2007.location.lon, -76.6590156)
 
         self.ee_gator_2026.fetch_data(self.http_session, ResultType.TF_RESULT)
+        self.assertEqual(self.ee_gator_2026.season_id, 2026)
+        self.assertEqual(self.ee_gator_2026.owner_id, 82053)
+        self.assertEqual(self.ee_gator_2026.meet_datetime, datetime(2026, 4, 26))
+        self.assertEqual(self.ee_gator_2026.start_datetime, datetime(2026, 4, 24))
+        self.assertEqual(self.ee_gator_2026.end_datetime, datetime(2026, 4, 25))
         self.assertEqual(self.ee_gator_2026.location.id, 73678)
         self.assertEqual(self.ee_gator_2026.location.name, "Reservoir HS")
         self.assertEqual(

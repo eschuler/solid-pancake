@@ -101,8 +101,14 @@ class Meet:
             raise TypeError("meet_id must be a positive int!")
 
         self.meet_id = meet_id
+        self.season_id = -1
         self.meet_name = ""
+        self.owner_id = -1
+
+        # timing
         self.meet_datetime = None
+        self.start_datetime = None
+        self.end_datetime = None
 
         # meet location data
         self.location = None
@@ -132,7 +138,43 @@ class Meet:
                 if json_key == "EndDate":
                     attr_value = datetime.fromisoformat(attr_value)
 
-                setattr(self, attr_name, meet_data[json_key])
+                setattr(self, attr_name, attr_value)
+
+    def populate_from_meet_dict(self, meet_data):
+        """
+        Populates the object from JSON data from the
+        athletic.net GetMeetData endpoint
+
+        :param meet_data: meet data
+        :type meet_data: dict
+        """
+
+        # maps JSON keys to class variable names
+        mapping = {
+            "SeasonID": "season_id",
+            "OwnerID": "owner_id",
+            "MeetDate": "meet_datetime",
+            "StartDate": "start_datetime",
+            "EndDate": "end_datetime",
+        }
+
+        for json_key, attr_name in mapping.items():
+            if json_key in meet_data.keys():
+
+                attr_value = meet_data[json_key]
+
+                if json_key.endswith("Date"):
+                    attr_value = datetime.fromisoformat(attr_value)
+
+                setattr(self, attr_name, attr_value)
+
+        if "Location" in meet_data.keys():
+            location_data = meet_data["Location"]
+            location_id = location_data["ID"]
+            location_obj = MeetLocation(location_id)
+            location_obj.populate_from_meet_dict(location_data)
+
+            self.location = location_obj
 
     def fetch_data(self, http_session, result_type):
         """
@@ -175,13 +217,8 @@ class Meet:
                 if "meet" in json_data and json_data["meet"] is not None:
                     meet_data = json_data["meet"]
 
-                    if "Location" in meet_data.keys():
-                        location_data = meet_data["Location"]
-                        location_id = location_data["ID"]
-                        location_obj = MeetLocation(location_id)
-                        location_obj.populate_from_meet_dict(location_data)
+                    self.populate_from_meet_dict(meet_data)
 
-                        self.location = location_obj
 
         return {}
 
