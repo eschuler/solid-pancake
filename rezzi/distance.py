@@ -85,7 +85,7 @@ class TFDistance(Enum):
     FourBy1600M = 95
     FiveHundredMeters = 120
 
-    def __str__(self):  # pragma: no cover
+    def __str__(self):
         """
         To string function
 
@@ -114,9 +114,18 @@ class TFDistance(Enum):
             120: "500m",
         }
 
-        if self.value not in lookup_dict.keys():
+        if self.value not in lookup_dict.keys():  # pragma: no cover
             raise RuntimeError(
                 "Unhandled TF distance in __str__: {}".format(self.value)
             )
 
         return lookup_dict[self.value]
+
+    def __repr__(self):
+        """
+        Repr function
+
+        :return: string representation of this distance
+        :rtype: string
+        """
+        return self.__str__()

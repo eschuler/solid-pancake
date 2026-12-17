@@ -1,6 +1,6 @@
 import unittest
 
-from distance import XCDistance
+from distance import TFDistance, XCDistance
 
 
 class TestDistance(unittest.TestCase):
@@ -13,6 +13,7 @@ class TestDistance(unittest.TestCase):
         self.assertRaises(ValueError, XCDistance, -1)
 
         # test coverage of __repr__
-        print([XCDistance(5000)])
+        print([d for d in XCDistance])
+        print([d for d in TFDistance])
 
         pass

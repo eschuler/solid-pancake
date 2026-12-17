@@ -66,16 +66,28 @@ class Athlete:
         self.xc_meet_info = {}
         self.tf_meet_info = {}
 
-    def get_all_xc_prs(self):
+    def get_all_prs(self, discipline):
         """
-        Gets all the athlete's XC PRs
+        Gets all the athlete's PRs for the given discipline
 
+        :param discipline: type of result
+        :type discipline: ResultType
         :return: PRs
         :rtype: dict
         """
+
+        # error check input
+        if type(discipline) is not ResultType:
+            raise TypeError("discipline must be a ResultType!")
+
+        mapping = {
+            ResultType.XC_RESULT: self.xc_results,
+            ResultType.TF_RESULT: self.tf_results,
+        }
+
         prs = {}
 
-        for result in self.xc_results:
+        for result in mapping[discipline]:
             if result.personal_best:
                 prs[result.distance] = result.time
 

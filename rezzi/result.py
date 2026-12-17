@@ -73,4 +73,10 @@ class RunningResult:
                         )
 
                 else:
-                    setattr(self, class_key, data_dict[json_key])
+                    json_value = data_dict[json_key]
+
+                    if json_key == "Result":
+                        if json_value.endswith("a"):
+                            json_value = json_value[:-1]
+
+                    setattr(self, class_key, json_value)

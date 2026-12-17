@@ -3,7 +3,7 @@ import unittest
 
 # local imports
 from athlete import Athlete
-from distance import XCDistance
+from distance import TFDistance, XCDistance
 from result import ResultType
 from session import Session, ATHLETIC_NET_EMAIL, ATHLETIC_NET_PW
 
@@ -19,6 +19,24 @@ class TestAthlete(unittest.TestCase):
 
         self.http_session = Session()
         self.http_session.authenticate(ATHLETIC_NET_EMAIL, ATHLETIC_NET_PW)
+
+        self.expected_xc_prs_ath1 = {
+            XCDistance.ThreeMile: "17:14",
+            XCDistance.FiveK: "16:06.38",
+        }
+
+        self.expected_tf_prs_ath1 = {
+            TFDistance.FiveHundredMeters: "1:13.68",
+            TFDistance.EightHundredMeters: "1:57.91",
+            TFDistance.FifteenHundredMeters: "4:13.70",
+            TFDistance.SixteenHundredMeters: "4:21.74",
+            TFDistance.OneMile: "4:27.65",
+            TFDistance.ThreeK: "9:42.73",
+            TFDistance.ThirtyTwoHundredMeters: "10:12.31",
+            TFDistance.DistanceMedleyRelay: "10:24.51",
+            TFDistance.FourByEightRelay: "8:02.00",
+            TFDistance.SprintMedleyRelay1600: "3:40.27",
+        }
 
     def test_init(self):
         self.assertEqual(self.ath1.id, self.a1_id)
@@ -48,19 +66,29 @@ class TestAthlete(unittest.TestCase):
         # self.assertEqual(self.a1., "")
         # self.assertEqual(self.a1., "")
 
+    def test_get_all_prs(self):
+
+        # test bad inputs
+        self.assertRaises(TypeError, self.ath1.get_all_prs, None)
+        self.assertRaises(TypeError, self.ath1.get_all_prs, "")
+        self.assertRaises(TypeError, self.ath1.get_all_prs, 1234)
+
+        self.assertEqual(
+            self.ath1.get_all_prs(ResultType.XC_RESULT), self.expected_xc_prs_ath1
+        )
+        self.assertEqual(
+            self.ath1.get_all_prs(ResultType.TF_RESULT), self.expected_tf_prs_ath1
+        )
+
     def test_get_xc_pr(self):
-        expected_prs = {
-            XCDistance.ThreeMile: "17:14",
-            XCDistance.FiveK: "16:06.38",
-        }
 
         for dist in XCDistance:
-            if dist in expected_prs:
-                self.assertEqual(self.ath1.get_xc_pr(dist), expected_prs[dist])
+            if dist in self.expected_xc_prs_ath1:
+                self.assertEqual(
+                    self.ath1.get_xc_pr(dist), self.expected_xc_prs_ath1[dist]
+                )
             else:
                 self.assertEqual(self.ath1.get_xc_pr(dist), "")
-
-        self.assertEqual(self.ath1.get_all_xc_prs(), expected_prs)
 
     def test_output(self):
 
