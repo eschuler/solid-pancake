@@ -43,7 +43,7 @@ class TestXCSeasonBest(unittest.TestCase):
         }
 
         self.this_dir = os.path.dirname(os.path.abspath(__file__))
-        self.input_file_dir = os.path.join(self.this_dir, "input_files")
+        self.input_file_dir = os.path.join(self.this_dir, "input_files/season_bests")
 
         self.http_session = Session()
         self.http_session.authenticate(ATHLETIC_NET_EMAIL, ATHLETIC_NET_PW)

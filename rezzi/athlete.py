@@ -142,8 +142,8 @@ class Athlete:
             self.tf_meet_info = {}
 
         for meet_id, meet_data in meet_data.items():
-            meet = Meet()
-            meet.populate_from_dict(meet_data)
+            meet = Meet(int(meet_id))
+            meet.populate_from_athlete_dict(meet_data)
 
             if result_type == ResultType.XC_RESULT:
                 self.xc_meet_info[int(meet_id)] = meet
