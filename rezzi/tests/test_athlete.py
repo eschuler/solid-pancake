@@ -3,6 +3,7 @@ import unittest
 
 # local imports
 from athlete import Athlete
+from distance import XCDistance
 from result import ResultType
 from session import Session, ATHLETIC_NET_EMAIL, ATHLETIC_NET_PW
 
@@ -46,6 +47,18 @@ class TestAthlete(unittest.TestCase):
         # self.assertEqual(self.a1., "")
         # self.assertEqual(self.a1., "")
         # self.assertEqual(self.a1., "")
+
+    def test_get_xc_pr(self):
+        expected_prs = {
+            XCDistance.ThreeMile: "17:14",
+            XCDistance.FiveK: "16:06.38",
+        }
+
+        for dist in XCDistance:
+            if dist in expected_prs:
+                self.assertEqual(self.ath1.get_xc_pr(dist), expected_prs[dist])
+            else:
+                self.assertEqual(self.ath1.get_xc_pr(dist), "")
 
     def test_output(self):
 

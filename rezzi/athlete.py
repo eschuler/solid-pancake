@@ -66,6 +66,23 @@ class Athlete:
         self.xc_meet_info = {}
         self.tf_meet_info = {}
 
+    def get_xc_pr(self, xc_distance):
+        """
+        Gets the athlete's XC PR for the given distance
+
+        :param xc_distance: distance to query
+        :type xc_distance: XCDistance
+        :return: PR
+        :rtype: string
+        """
+        pr = ""
+
+        for result in self.xc_results:
+            if result.distance == xc_distance and result.personal_best:
+                pr = result.time
+
+        return pr
+
     def set_name(self, first_name, last_name):
         """
         Helper function for setting name variables
