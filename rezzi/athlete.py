@@ -66,6 +66,21 @@ class Athlete:
         self.xc_meet_info = {}
         self.tf_meet_info = {}
 
+    def get_all_xc_prs(self):
+        """
+        Gets all the athlete's XC PRs
+
+        :return: PRs
+        :rtype: dict
+        """
+        prs = {}
+
+        for result in self.xc_results:
+            if result.personal_best:
+                prs[result.distance] = result.time
+
+        return prs
+
     def get_xc_pr(self, xc_distance):
         """
         Gets the athlete's XC PR for the given distance

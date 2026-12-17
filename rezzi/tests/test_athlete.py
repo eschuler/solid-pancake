@@ -60,6 +60,8 @@ class TestAthlete(unittest.TestCase):
             else:
                 self.assertEqual(self.ath1.get_xc_pr(dist), "")
 
+        self.assertEqual(self.ath1.get_all_xc_prs(), expected_prs)
+
     def test_output(self):
 
         this_dir = os.path.dirname(os.path.abspath(__file__))
