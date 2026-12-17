@@ -52,6 +52,12 @@ class TFResult(RunningResult):
         if "EventTypeID" in data_dict:
             self.event_type_id = data_dict["EventTypeID"]
 
+        # PRs/SBs are ints in TF data for some reason
+        if "PersonalBest" in data_dict:
+            self.personal_best = data_dict["PersonalBest"] > 0
+        if "SeasonBest" in data_dict:
+            self.season_best = data_dict["SeasonBest"] > 0
+
         # race data
         if "Round" in data_dict:
             self.round = data_dict["Round"]
@@ -60,7 +66,7 @@ class TFResult(RunningResult):
         if "FAT" in data_dict:
             self.fat = data_dict["FAT"]
 
-    def __str__(self):  # pragma: no cover
+    def __str__(self):
         """
         Converts this object to a string
 
@@ -73,7 +79,7 @@ class TFResult(RunningResult):
         return_val += "\n\tpl:{}, dist: {}, time: {}".format(
             self.place, self.distance, self.time
         )
-        return_val += "\n\t{}".format(self.date_str)
+        return_val += "\n\t{}".format(self.datetime)
         return_val += "\n\tPR: {}, SB: {}".format(self.personal_best, self.season_best)
 
         return return_val

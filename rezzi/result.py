@@ -59,6 +59,7 @@ class RunningResult:
             "Result": "time",
             "Place": "place",
             "ResultDate": "datetime",
+            "SeasonID": "season",
         }
 
         for json_key, class_key in param_mapping.items():

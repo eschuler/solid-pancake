@@ -1,6 +1,8 @@
 import os
 import unittest
 
+from datetime import datetime
+
 # local imports
 from athlete import Athlete
 from distance import TFDistance, XCDistance
@@ -25,15 +27,12 @@ class TestAthlete(unittest.TestCase):
             XCDistance.FiveK: "16:06.38",
         }
 
-        self.expected_tf_prs_ath1 = {
-            TFDistance.FiveHundredMeters: "1:13.68",
+        self.expected_outdoor_tf_prs_ath1 = {
             TFDistance.EightHundredMeters: "1:57.91",
             TFDistance.FifteenHundredMeters: "4:13.70",
             TFDistance.SixteenHundredMeters: "4:21.74",
-            TFDistance.OneMile: "4:27.65",
             TFDistance.ThreeK: "9:42.73",
-            TFDistance.ThirtyTwoHundredMeters: "10:12.31",
-            TFDistance.DistanceMedleyRelay: "10:24.51",
+            TFDistance.ThirtyTwoHundredMeters: "9:41.96",
             TFDistance.FourByEightRelay: "8:02.00",
             TFDistance.SprintMedleyRelay1600: "3:40.27",
         }
@@ -51,6 +50,8 @@ class TestAthlete(unittest.TestCase):
     def test_fetch(self):
         self.ath1.fetch_data(self.http_session, ResultType.XC_RESULT)
         self.ath1.fetch_data(self.http_session, ResultType.TF_RESULT)
+        #for r in self.ath1.tf_results:
+        #    print(r)
 
         self.assertEqual(self.ath1.first_name, "Eric")
         self.assertEqual(self.ath1.last_name, "Schuler")
@@ -66,6 +67,45 @@ class TestAthlete(unittest.TestCase):
         # self.assertEqual(self.a1., "")
         # self.assertEqual(self.a1., "")
 
+    def test_result(self):
+
+        self.assertEqual(self.ath1.xc_results[0].type, ResultType.XC_RESULT)
+        self.assertEqual(self.ath1.xc_results[0].result_id, 1816891)
+        self.assertEqual(self.ath1.xc_results[0].athlete_id, self.a1_id)
+        self.assertEqual(self.ath1.xc_results[0].school_id, 19911)
+        self.assertEqual(self.ath1.xc_results[0].meet_id, 30585)
+        self.assertEqual(self.ath1.xc_results[0].time, "20:36.2")
+        self.assertEqual(self.ath1.xc_results[0].place, 79)
+        self.assertEqual(self.ath1.xc_results[0].datetime, datetime(2007, 9, 7))
+        self.assertEqual(self.ath1.xc_results[0].season, 2007)
+        self.assertEqual(self.ath1.xc_results[0].personal_best, False)
+        self.assertEqual(self.ath1.xc_results[0].season_best, False)
+        self.assertEqual(self.ath1.xc_results[0].distance, XCDistance.FiveK)
+
+        for result in self.ath1.tf_results:
+            if result.result_id != 8120732:
+                continue
+
+            self.assertEqual(result.type, ResultType.TF_RESULT)
+            self.assertEqual(result.result_id, 8120732)
+            self.assertEqual(result.athlete_id, self.a1_id)
+            self.assertEqual(result.school_id, 19911)
+            self.assertEqual(result.meet_id, 85876)
+            self.assertEqual(result.time, "2:20.16")
+            self.assertEqual(result.place, "6")
+            self.assertEqual(result.datetime, datetime(2008, 4, 9))
+            self.assertEqual(result.season, 2008)
+            self.assertEqual(result.personal_best, False)
+            self.assertEqual(result.season_best, True)
+            self.assertEqual(result.event_id, TFDistance.EightHundredMeters.value)
+            self.assertEqual(result.event_type_id, 0)
+            self.assertEqual(result.round, "F")
+            self.assertEqual(result.wind, None)
+            self.assertEqual(result.fat, 1)
+
+        print(self.ath1.xc_results[0])
+        print(self.ath1.tf_results[0])
+
     def test_get_all_prs(self):
 
         # test bad inputs
@@ -77,7 +117,7 @@ class TestAthlete(unittest.TestCase):
             self.ath1.get_all_prs(ResultType.XC_RESULT), self.expected_xc_prs_ath1
         )
         self.assertEqual(
-            self.ath1.get_all_prs(ResultType.TF_RESULT), self.expected_tf_prs_ath1
+            self.ath1.get_all_prs(ResultType.TF_RESULT), self.expected_outdoor_tf_prs_ath1
         )
 
     def test_get_xc_pr(self):

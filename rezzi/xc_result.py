@@ -44,7 +44,7 @@ class XCResult(RunningResult):
                 )
                 exit(1)
 
-    def __str__(self):  # pragma: no cover
+    def __str__(self):
         """
         Converts this object to a string
 
@@ -57,7 +57,7 @@ class XCResult(RunningResult):
         return_val += "\n\tpl:{}, dist: {}, time: {}".format(
             self.place, self.distance, self.time
         )
-        return_val += "\n\t{}".format(self.date_str)
+        return_val += "\n\t{}".format(self.datetime)
         return_val += "\n\tPR: {}, SB: {}".format(self.personal_best, self.season_best)
 
         return return_val

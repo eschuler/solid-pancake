@@ -7,9 +7,10 @@ import os
 from tabulate import tabulate
 
 # local imports
+from distance import TFDistance
 from fonts import Font, printc
-from result import ResultType
 from meet import Meet
+from result import ResultType
 from tf_result import TFResult
 from utils.athletic import BASE_URL, HEADERS
 from xc_result import XCResult
@@ -85,13 +86,17 @@ class Athlete:
             ResultType.TF_RESULT: self.tf_results,
         }
 
-        prs = {}
+        indoor_prs = {}
+        outdoor_prs = {}
 
         for result in mapping[discipline]:
             if result.personal_best:
-                prs[result.distance] = result.time
+                if result.season > 9999:
+                    indoor_prs[result.distance] = result.time
+                else:
+                    outdoor_prs[result.distance] = result.time
 
-        return prs
+        return outdoor_prs
 
     def get_xc_pr(self, xc_distance):
         """
