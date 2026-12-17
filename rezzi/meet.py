@@ -1,6 +1,7 @@
 import copy
 import json
 import os
+import re
 
 from datetime import datetime
 
@@ -14,6 +15,9 @@ meet_params = {
     "meetId": 0,
     "sport": "",
 }
+
+# used for matching the value of meet/Template
+PRIOR_MEET_REGEX = re.compile(r"PriorMeet \- (\d+)")
 
 
 class MeetLocation:
@@ -40,6 +44,8 @@ class MeetLocation:
 
         self.lat = 0.0
         self.lon = 0.0
+
+        self.result_type = None
 
     def populate_from_meet_dict(self, meet_location_data):
         """
@@ -116,6 +122,54 @@ class Meet:
         self.location = None
 
         self.raw_json_data = {}
+
+    def get_previous_meet_id(self):
+        """
+        Gets the meet ID of the prior event in the meet's history
+
+        :return: meet ID or -1 if not found
+        :rtype: int
+        """
+        prior_meet_id = -1
+
+        # the value we want in the JSON is under meet/Template
+        if "meet" in self.raw_json_data.keys():
+            meet_data = self.raw_json_data["meet"]
+
+            if "Template" in meet_data.keys() and meet_data["Template"] is not None:
+                template_val = meet_data["Template"]
+
+                # we want a value of "PriorMeet - <meet ID>"
+                match_obj = PRIOR_MEET_REGEX.match(template_val)
+
+                # extract the meet ID from the text if it exists
+                if match_obj is not None:
+                    prior_meet_id = int(match_obj.groups()[0])
+
+        return prior_meet_id
+
+    def get_meet_history(self, http_session):
+        """
+        Gets the meet's prior history
+
+        :return: list of prior meets
+        :rtype: list of Meet objects
+        """
+        meet_history = []
+
+        # get immediate prior meet if there is one
+        prior_meet_id = self.get_previous_meet_id()
+
+        # keep going back in history to get more meets
+        while prior_meet_id != -1:
+            prior_meet = Meet(prior_meet_id)
+            meet_history.append(prior_meet)
+
+            # fetch the meet data then try to get the previous meet ID
+            prior_meet.fetch_data(http_session, self.result_type)
+            prior_meet_id = prior_meet.get_previous_meet_id()
+
+        return meet_history
 
     def populate_from_athlete_dict(self, meet_data):
         """
@@ -216,6 +270,16 @@ class Meet:
 
                 # store raw JSON data
                 self.raw_json_data = json_data
+
+                # get the type of results - XC or TF
+                if json_data["sport"] == "xc":
+                    self.result_type = ResultType.XC_RESULT
+                elif json_data["sport"] == "tf":
+                    self.result_type = ResultType.TF_RESULT
+                else:  # pragma: no cover
+                    raise RuntimeError(
+                        "Unrecognized sport! {}".format(json_data["sport"])
+                    )
 
                 if "meet" in json_data and json_data["meet"] is not None:
                     meet_data = json_data["meet"]

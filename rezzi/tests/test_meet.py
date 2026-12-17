@@ -116,6 +116,15 @@ class TestMeet(unittest.TestCase):
                 )
             )
 
+        # test previous meet ID
+        self.assertEqual(self.xc_states_2007.get_previous_meet_id(), -1)
+        self.assertEqual(self.ee_gator_2026.get_previous_meet_id(), 577808)
+
+        # test meet history
+        ee_gator_history = self.ee_gator_2026.get_meet_history(self.http_session)
+        self.assertEqual(ee_gator_history[0].meet_id, 577808)
+        self.assertEqual(ee_gator_history[1].meet_id, 521495)
+
     def test_output_to_json(self):
 
         # test bad inputs
