@@ -225,7 +225,7 @@ class Athlete:
                 tf_result.populate_from_dict(item)
                 self.tf_results.append(tf_result)
 
-    def format_results(self, result_type):  # pragma: no cover
+    def format_results(self, result_type):
         """
         Formats XC/TF results for this athlete
 
@@ -234,6 +234,11 @@ class Athlete:
         :return: formatted string in table format
         :rtype: string
         """
+
+        # error check input
+        if type(result_type) is not ResultType:
+            raise TypeError("result_type must be a ResultType object!")
+
         table_data = [["Date", "Meet", "Distance", "Pl", "Time", "PR", "SB"]]
 
         if result_type == ResultType.XC_RESULT:
@@ -260,12 +265,7 @@ class Athlete:
             elif result.meet_id in self.tf_meet_info.keys():
                 meet_name = self.tf_meet_info[result.meet_id].meet_name
 
-            distance = ""
-
-            if result.type == ResultType.XC_RESULT:
-                distance = result.distance
-            elif result.type == ResultType.TF_RESULT:
-                distance = result.distance
+            distance = result.distance
 
             date = ""
             if result.datetime is not None:

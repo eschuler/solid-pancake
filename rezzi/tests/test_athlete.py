@@ -37,6 +37,8 @@ class TestAthlete(unittest.TestCase):
             TFDistance.SprintMedleyRelay1600: "3:40.27",
         }
 
+        self.expected_indoor_tf_prs_ath1 = {}
+
     def test_init(self):
         self.assertEqual(self.ath1.id, self.a1_id)
 
@@ -50,7 +52,7 @@ class TestAthlete(unittest.TestCase):
     def test_fetch(self):
         self.ath1.fetch_data(self.http_session, ResultType.XC_RESULT)
         self.ath1.fetch_data(self.http_session, ResultType.TF_RESULT)
-        #for r in self.ath1.tf_results:
+        # for r in self.ath1.tf_results:
         #    print(r)
 
         self.assertEqual(self.ath1.first_name, "Eric")
@@ -106,6 +108,16 @@ class TestAthlete(unittest.TestCase):
         print(self.ath1.xc_results[0])
         print(self.ath1.tf_results[0])
 
+        self.ath1.format_results(ResultType.XC_RESULT)
+        self.ath1.format_results(ResultType.TF_RESULT)
+
+    def test_format_results(self):
+
+        # test bad inputs
+        self.assertRaises(TypeError, self.ath1.format_results, None)
+        self.assertRaises(TypeError, self.ath1.format_results, "")
+        self.assertRaises(TypeError, self.ath1.format_results, -1)
+
     def test_get_all_prs(self):
 
         # test bad inputs
@@ -117,7 +129,8 @@ class TestAthlete(unittest.TestCase):
             self.ath1.get_all_prs(ResultType.XC_RESULT), self.expected_xc_prs_ath1
         )
         self.assertEqual(
-            self.ath1.get_all_prs(ResultType.TF_RESULT), self.expected_outdoor_tf_prs_ath1
+            self.ath1.get_all_prs(ResultType.TF_RESULT),
+            self.expected_outdoor_tf_prs_ath1,
         )
 
     def test_get_xc_pr(self):
