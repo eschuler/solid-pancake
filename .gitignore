@@ -4,6 +4,8 @@ __pycache__
 
 # auto generated file
 rezzi/env.py
+strava/env.py
+strava/tokens.json
 
 # coverage outputs
 .coverage
