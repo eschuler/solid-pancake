@@ -1,9 +1,6 @@
 #!/usr/bin/env python
 
 import os
-import math
-
-from tabulate import tabulate
 
 from stravalib import Client
 from stravalib import exc
@@ -14,7 +11,6 @@ from code_to_token import (
     get_code_from_redirect_url,
     prompt_user_for_code,
 )
-from conversions import meters_to_miles, seconds_to_time_string
 from utils import read_tokens_file, write_tokens_file
 
 from env import STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET
@@ -29,21 +25,29 @@ if STRAVA_CLIENT_ID == "" or STRAVA_CLIENT_SECRET == "":
         "STRAVA_CLIENT_* variable is not set! Populate them in " + env_py
     )
 
-client = Client()
 
-athletes = ["Eric Schuler"]
+def get_authenticated_client(athlete_name):
+    """
+    Gets an authenticated client to connect to the given athlete's data
 
-all_token_data = read_tokens_file()
-update_tokens_file = False
+    :param athlete_name: athlete to authenticate
+    :type athlete_name: string
+    :return: authenticated client if successful; None if not successful
+    :rtype: stravalib.Client or None
+    """
 
-for athlete_name in athletes:
+    client = Client()
+
+    all_token_data = read_tokens_file()
+    update_tokens_file = False
+
     if athlete_name not in all_token_data.keys():
         redirect_url = prompt_user_for_code(athlete_name)
         code = get_code_from_redirect_url(redirect_url)
         user_token_data = exchange_code_for_token(code)
 
         if len(user_token_data) == 0:
-            continue
+            return None
 
         all_token_data[athlete_name] = user_token_data
 
@@ -54,6 +58,7 @@ for athlete_name in athletes:
 
     refresh_token = user_token_data["refresh_token"]
 
+    # refresh the token if needed
     try:
         refresh_response = client.refresh_access_token(
             client_id=STRAVA_CLIENT_ID,
@@ -68,54 +73,16 @@ for athlete_name in athletes:
         all_token_data.pop(athlete_name)
         update_tokens_file = True
 
-        # no further processing on this athlete
-        continue
-
+    # see if the tokens file needs to be updated with a refreshed token
     if user_token_data != refresh_response:
         print("Refreshed tokens for " + athlete_name)
         all_token_data[athlete_name] = refresh_response
         user_token_data = refresh_response
         update_tokens_file = True
 
-    # print()
-    # print(client.get_athlete())
+    # update the file if needed
+    if update_tokens_file:
+        print("Updating tokens file")
+        write_tokens_file(all_token_data)
 
-    table_data = [
-        [
-            "Start Date",
-            "Start Time",
-            "Distance (M)",
-            "Elapsed Time",
-            "Pace",
-            "Moving Time",
-            "Stoppage Time",
-        ]
-    ]
-
-    print()
-    for item in client.get_activities(limit=10):
-        start_date = item.start_date_local.strftime("%m/%d/%Y")
-        start_time = item.start_date_local.strftime("%H:%M:%S")
-        distance = meters_to_miles(item.distance)
-        elapsed_time = seconds_to_time_string(item.elapsed_time)
-        pace = seconds_to_time_string(math.floor(item.elapsed_time / distance))
-        moving_time = seconds_to_time_string(item.moving_time)
-        stoppage_time = seconds_to_time_string(item.elapsed_time - item.moving_time)
-
-        table_data.append(
-            [
-                start_date,
-                start_time,
-                distance,
-                elapsed_time,
-                pace,
-                moving_time,
-                stoppage_time,
-            ]
-        )
-
-    print(tabulate(table_data, headers="firstrow") + "\n")
-
-if update_tokens_file:
-    print("Updating tokens file")
-    write_tokens_file(all_token_data)
+    return client
