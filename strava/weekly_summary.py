@@ -4,14 +4,14 @@ import argparse
 import json
 import math
 import os
-import sys
 
 from csv import DictWriter
 from datetime import datetime, timedelta
 from tabulate import tabulate
 
 # local imports
-from conversions import meters_to_miles, seconds_to_time_string
+from activity import Activity
+from conversions import seconds_to_time_string
 
 this_file = os.path.abspath(__file__)
 this_dir = os.path.dirname(this_file)
@@ -41,31 +41,30 @@ def read_activity_data(data_path):
 
     :param data_path: path to activity files
     :type data_path: string
+    :return: list of activity objects
+    :rtype: list
     """
     activity_data = []
 
     # read each file
     for f in os.listdir(data_path):
-        curr_json = {}
+        activity_obj = None
 
         with open(os.path.join(data_path, f), "r") as infile:
             curr_json = json.load(infile)
+            activity_obj = Activity(curr_json)
 
-        # only concerned about runs
-        if curr_json["sport_type"] != "Run":
+        if activity_obj is None:  # pragma: no cover
             continue
 
-        # fromisoformat changed acceptable inputs in version 3.11
-        minor_version = sys.version_info.minor
+        # only concerned about runs
+        if activity_obj.sport_type != "Run":
+            continue
 
-        if minor_version < 11:  # pragma: no cover
-            # remove the trailing "Z"
-            curr_json["start_date"] = curr_json["start_date"][:-1]
-
-        activity_data.append(curr_json)
+        activity_data.append(activity_obj)
 
     # sort data by date
-    activity_data = sorted(activity_data, key=lambda x: x["start_date"])
+    activity_data = sorted(activity_data, key=lambda x: x.start_datetime)
 
     return activity_data
 
@@ -81,8 +80,8 @@ def bin_by_week(activity_data):
     """
 
     # first and last activities
-    first_activity = datetime.fromisoformat(activity_data[0]["start_date"])
-    last_activity = datetime.fromisoformat(activity_data[-1]["start_date"])
+    first_activity = activity_data[0].start_datetime
+    last_activity = activity_data[-1].start_datetime
 
     # get first Monday to mark the start of the first week
     curr_monday = first_activity - timedelta(days=first_activity.weekday())
@@ -101,9 +100,7 @@ def bin_by_week(activity_data):
     # index for current activity being processed
     activity_idx = 0
 
-    curr_activity_date = datetime.fromisoformat(
-        activity_data[activity_idx]["start_date"]
-    )
+    curr_activity_date = activity_data[activity_idx].start_datetime
 
     # track these variables per week
     curr_week_distance = 0
@@ -119,34 +116,29 @@ def bin_by_week(activity_data):
 
             # get data for current activity and combine with the rest of the week
             curr_activity = activity_data[activity_idx]
-            curr_week_distance += curr_activity["distance"]
-            curr_week_longest = max(curr_week_longest, curr_activity["distance"])
-            curr_week_elapsed_time += curr_activity["moving_time"]
+            curr_week_distance += curr_activity.distance
+            curr_week_longest = max(curr_week_longest, curr_activity.distance)
+            curr_week_elapsed_time += curr_activity.moving_time
             activity_idx += 1
 
             # if we've reached the end of all activities, exit the loop
             if activity_idx >= len(activity_data):
                 break
 
-            curr_activity_date = datetime.fromisoformat(
-                activity_data[activity_idx]["start_date"]
-            )
-
-        # convert to miles
-        curr_week_distance_miles = meters_to_miles(curr_week_distance)
+            curr_activity_date = activity_data[activity_idx].start_datetime
 
         # calculate average pace and format it
         avg_pace = 0
         if curr_week_distance > 0:
-            avg_pace = math.floor(curr_week_elapsed_time / curr_week_distance_miles)
+            avg_pace = math.floor(curr_week_elapsed_time / curr_week_distance)
         avg_pace = seconds_to_time_string(avg_pace)
 
         # store data for current week
         table_data.append(
             [
                 curr_monday.strftime("%Y-%m-%d"),
-                curr_week_distance_miles,
-                meters_to_miles(curr_week_longest),
+                round(curr_week_distance, 2),
+                curr_week_longest,
                 avg_pace,
             ]
         )
