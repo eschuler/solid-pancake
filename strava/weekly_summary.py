@@ -17,7 +17,7 @@ this_dir = os.path.dirname(this_file)
 base_dir = os.path.join(this_dir, "data")
 
 
-def parse_args():
+def parse_args():  # pragma: no cover
     """
     Parses command line arguments
 
@@ -155,7 +155,7 @@ def bin_by_week(activity_data):
     return table_data
 
 
-if __name__ == "__main__":
+if __name__ == "__main__":  # pragma: no cover
 
     args = parse_args()
     data_path = os.path.abspath(args.data)
