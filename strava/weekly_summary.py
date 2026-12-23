@@ -57,7 +57,8 @@ def read_activity_data(data_path):
 
         # fromisoformat changed acceptable inputs in version 3.11
         minor_version = sys.version_info.minor
-        if minor_version < 11:
+
+        if minor_version < 11:  # pragma: no cover
             # remove the trailing "Z"
             curr_json["start_date"] = curr_json["start_date"][:-1]
 
