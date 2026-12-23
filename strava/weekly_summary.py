@@ -4,6 +4,7 @@ import argparse
 import json
 import math
 import os
+import sys
 
 from csv import DictWriter
 from datetime import datetime, timedelta
@@ -53,6 +54,12 @@ def read_activity_data(data_path):
         # only concerned about runs
         if curr_json["sport_type"] != "Run":
             continue
+
+        # fromisoformat changed acceptable inputs in version 3.11
+        minor_version = sys.version_info.minor
+        if minor_version < 11:
+            # remove the trailing "Z"
+            curr_json["start_date"] = curr_json["start_date"][:-1]
 
         activity_data.append(curr_json)
 
