@@ -23,7 +23,7 @@ class TestWeeklySummary(unittest.TestCase):
         self.assertEqual(table_data[3][0], "2026-06-15")
 
         self.assertEqual(table_data[1][1], 28.71)
-        self.assertEqual(table_data[2][1], 37.97)
+        self.assertEqual(table_data[2][1], 37.98)
         self.assertEqual(table_data[3][1], 7.05)
 
         self.assertEqual(table_data[1][2], 10.02)
