@@ -1,7 +1,12 @@
 import unittest
 
 # local imports
-from conversions import meters_to_miles, seconds_to_time_string
+from conversions import (
+    meters_per_sec_to_miles_per_hr,
+    meters_to_feet,
+    meters_to_miles,
+    seconds_to_time_string,
+)
 
 
 class TestConversions(unittest.TestCase):
@@ -9,6 +14,17 @@ class TestConversions(unittest.TestCase):
     @classmethod
     def setUpClass(self):
         pass
+
+    def test_meters_to_feet(self):
+
+        # test bad inputs
+        self.assertRaises(TypeError, meters_to_feet, None)
+        self.assertRaises(TypeError, meters_to_feet, "")
+
+        # test good inputs
+        self.assertEqual(meters_to_feet(0), 0)
+        self.assertEqual(meters_to_feet(1600), 5249.34)
+        self.assertEqual(meters_to_feet(3200), 10498.69)
 
     def test_meters_to_miles(self):
 
@@ -20,6 +36,17 @@ class TestConversions(unittest.TestCase):
         self.assertEqual(meters_to_miles(0), 0)
         self.assertEqual(meters_to_miles(1600), 0.99)
         self.assertEqual(meters_to_miles(3200), 1.99)
+
+    def test_mps_to_mph(self):
+
+        # test bad inputs
+        self.assertRaises(TypeError, meters_per_sec_to_miles_per_hr, None)
+        self.assertRaises(TypeError, meters_per_sec_to_miles_per_hr, "")
+
+        # test good inputs
+        self.assertEqual(meters_per_sec_to_miles_per_hr(0), 0)
+        self.assertEqual(meters_per_sec_to_miles_per_hr(1.5), 3.36)
+        self.assertEqual(meters_per_sec_to_miles_per_hr(5.5), 12.3)
 
     def test_seconds_to_time_string(self):
 
