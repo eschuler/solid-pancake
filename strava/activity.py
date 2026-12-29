@@ -42,5 +42,3 @@ class Activity:
         self.start_point = json_data["start_latlng"]
 
         self.map = Map(json_data["map"])
-
-

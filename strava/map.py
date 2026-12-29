@@ -1,4 +1,3 @@
-
 # local imports
 
 
@@ -19,4 +18,3 @@ class Map:
 
         self.polyline = json_data["polyline"]
         self.summary_polyline = json_data["summary_polyline"]
-

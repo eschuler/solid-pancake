@@ -38,6 +38,7 @@ def meters_per_sec_to_miles_per_hr(mps_val):
 
     return round(mps_val * METERS_TO_MILES * SECONDS_TO_HOURS, 2)
 
+
 def meters_to_miles(meters_val):
     """
     Converts meters to miles
@@ -53,6 +54,7 @@ def meters_to_miles(meters_val):
         raise TypeError("meters_val must be a number!")
 
     return round(meters_val * METERS_TO_MILES, 2)
+
 
 def seconds_to_time_string(seconds):
     """
