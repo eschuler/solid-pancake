@@ -24,8 +24,9 @@ class Activity:
         minor_version = sys.version_info.minor
 
         if minor_version < 11:  # pragma: no cover
-            # remove the trailing "Z"
+            # replace the trailing "Z" with "+00:00"
             json_data["start_date"] = json_data["start_date"][:-1]
+            json_data["start_date"] += "+00:00"
 
         self.id = json_data["id"]
 
