@@ -24,23 +24,15 @@ class TestWeeklySummary(unittest.TestCase):
             self.input_data_dir, "20806746675_20261031_100313.json"
         )
 
-        print()
-
         # running activity
         with open(self.filepath1, "r") as infile:
             json_data = json.load(infile)
-            print(json_data)
             self.activity1 = Activity(json_data)
-
-        print()
 
         # hike (walking activity)
         with open(self.filepath2, "r") as infile:
             json_data = json.load(infile)
-            print(json_data)
             self.activity2 = Activity(json_data)
-
-        print()
 
     def test_init(self):
         self.assertEqual(self.activity1.id, 18768055104)
