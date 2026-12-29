@@ -19,7 +19,6 @@ class Activity:
         """
         Constructor
         """
-        # print(json_data)
 
         # fromisoformat changed acceptable inputs in version 3.11
         minor_version = sys.version_info.minor
@@ -35,10 +34,12 @@ class Activity:
         self.elev_gain_total = meters_to_feet(json_data["total_elevation_gain"])
         self.elev_min = meters_to_feet(json_data["elev_low"])
         self.elev_max = meters_to_feet(json_data["elev_high"])
+        self.end_point = json_data["start_latlng"]
         self.moving_time = json_data["moving_time"]
         self.speed_max = meters_per_sec_to_miles_per_hr(json_data["max_speed"])
         self.sport_type = json_data["sport_type"]
         self.start_datetime = datetime.fromisoformat(json_data["start_date"])
+        self.start_point = json_data["start_latlng"]
 
         self.map = Map(json_data["map"])
 

@@ -41,6 +41,7 @@ class TestWeeklySummary(unittest.TestCase):
         self.assertEqual(self.activity1.elev_gain_total, 434.06)
         self.assertEqual(self.activity1.elev_min, 384.51)
         self.assertEqual(self.activity1.elev_max, 536.09)
+        self.assertEqual(self.activity1.end_point, [39.24, -76.79])
         self.assertEqual(self.activity1.moving_time, 2345)
         self.assertEqual(self.activity1.speed_max, 10.92)
         self.assertEqual(self.activity1.sport_type, "Run")
@@ -48,6 +49,8 @@ class TestWeeklySummary(unittest.TestCase):
             self.activity1.start_datetime,
             datetime(2026, 6, 3, 10, 15, 27, tzinfo=timezone.utc),
         )
+        self.assertEqual(self.activity1.start_point, [39.24, -76.79])
+
         self.assertEqual(self.activity1.map.id, "a18768055104")
         self.assertEqual(self.activity1.map.polyline, None)
         self.assertTrue(self.activity1.map.summary_polyline.startswith("gsonFrqt"))
@@ -58,6 +61,7 @@ class TestWeeklySummary(unittest.TestCase):
         self.assertEqual(self.activity2.elev_gain_total, 939.63)
         self.assertEqual(self.activity2.elev_min, 1958.66)
         self.assertEqual(self.activity2.elev_max, 2907.48)
+        self.assertEqual(self.activity2.end_point, [38.9, -78.92])
         self.assertEqual(self.activity2.moving_time, 7255)
         self.assertEqual(self.activity2.speed_max, 19.06)
         self.assertEqual(self.activity2.sport_type, "Walk")
@@ -65,6 +69,8 @@ class TestWeeklySummary(unittest.TestCase):
             self.activity2.start_datetime,
             datetime(2026, 10, 31, 14, 3, 13, tzinfo=timezone.utc),
         )
+        self.assertEqual(self.activity2.start_point, [38.9, -78.92])
+
         self.assertEqual(self.activity2.map.id, "a20806746675")
         self.assertEqual(self.activity2.map.polyline, None)
         self.assertTrue(self.activity2.map.summary_polyline.startswith("icmlF|rt"))
