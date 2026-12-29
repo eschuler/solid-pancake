@@ -56,6 +56,9 @@ class TestWeeklySummary(unittest.TestCase):
             self.activity1.start_datetime,
             datetime(2026, 6, 3, 10, 15, 27, tzinfo=timezone.utc),
         )
+        self.assertEqual(self.activity1.map.id, "a18768055104")
+        self.assertEqual(self.activity1.map.polyline, None)
+        self.assertTrue(self.activity1.map.summary_polyline.startswith("gsonFrqt"))
 
         self.assertEqual(self.activity2.id, 20806746675)
         self.assertEqual(self.activity2.device_name, "Garmin Forerunner 35")
@@ -70,3 +73,6 @@ class TestWeeklySummary(unittest.TestCase):
             self.activity2.start_datetime,
             datetime(2026, 10, 31, 14, 3, 13, tzinfo=timezone.utc),
         )
+        self.assertEqual(self.activity2.map.id, "a20806746675")
+        self.assertEqual(self.activity2.map.polyline, None)
+        self.assertTrue(self.activity2.map.summary_polyline.startswith("icmlF|rt"))

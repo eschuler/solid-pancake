@@ -4,6 +4,7 @@ from datetime import datetime
 
 # local imports
 from conversions import meters_to_feet, meters_per_sec_to_miles_per_hr, meters_to_miles
+from map import Map
 
 
 class Activity:
@@ -38,5 +39,7 @@ class Activity:
         self.speed_max = meters_per_sec_to_miles_per_hr(json_data["max_speed"])
         self.sport_type = json_data["sport_type"]
         self.start_datetime = datetime.fromisoformat(json_data["start_date"])
+
+        self.map = Map(json_data["map"])
 
 
