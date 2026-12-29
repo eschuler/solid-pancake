@@ -6,7 +6,7 @@ import unittest
 from activity import Activity
 
 
-class TestWeeklySummary(unittest.TestCase):
+class TestMap(unittest.TestCase):
 
     @classmethod
     def setUpClass(self):
