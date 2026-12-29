@@ -28,7 +28,7 @@ jobs:
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
-        python -m pip install black coverage flake8 pytest requests tabulate
+        python -m pip install black coverage flake8 polyline pytest requests tabulate
         if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
    
     - name: Lint with flake8 and black
