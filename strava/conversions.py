@@ -1,8 +1,44 @@
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 METERS_TO_FEET = 3.28084
 METERS_TO_MILES = 0.0006213712
 SECONDS_TO_HOURS = 3600
+
+
+def datetime_str_to_date(datetime_str):
+    """
+    Extracts the time from a datetime formatted string
+
+    :param datetime_str: datetime formatted string
+    :type datetime_str: string
+    :return: date string extracted from the given datetime
+    :rtype: string
+    """
+
+    # error check input
+    if type(datetime_str) is not str:
+        raise TypeError("datetime_str must be a string!")
+
+    dt = datetime.fromisoformat(datetime_str)
+    return dt.strftime("%Y-%m-%d")
+
+
+def datetime_str_to_time(datetime_str):
+    """
+    Extracts the time from a datetime formatted string
+
+    :param datetime_str: datetime formatted string
+    :type datetime_str: string
+    :return: time string extracted from the given datetime
+    :rtype: string
+    """
+
+    # error check input
+    if type(datetime_str) is not str:
+        raise TypeError("datetime_str must be a string!")
+
+    dt = datetime.fromisoformat(datetime_str)
+    return dt.strftime("%H:%M:%S")
 
 
 def meters_to_feet(meters_val):
