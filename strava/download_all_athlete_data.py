@@ -1,20 +1,30 @@
 #!/usr/bin/env python
 
-import os
+import json
+import json2parquet
 import math
-
-from tabulate import tabulate
+import os
+import pandas
 
 # local imports
 from client import get_authenticated_client
-from conversions import meters_to_miles, seconds_to_time_string
+from conversions import (
+    datetime_str_to_date,
+    datetime_str_to_time,
+    meters_to_miles,
+    seconds_to_time_string,
+)
 
 this_file = os.path.abspath(__file__)
 this_dir = os.path.dirname(this_file)
 
 athletes = ["Eric Schuler"]
 
-base_data_dir = os.path.join(this_dir, "data")
+base_data_dir = os.path.join(this_dir, "data/")
+raw_data_dir = os.path.join(base_data_dir, "raw")
+processed_data_dir = os.path.join(base_data_dir, "processed")
+
+print()
 
 for athlete_name in athletes:
     client = get_authenticated_client(athlete_name)
@@ -24,72 +34,64 @@ for athlete_name in athletes:
 
     # determine data dir for this athlete
     athlete_data = client.get_athlete()
-    athlete_data_dir = os.path.join(
-        base_data_dir,
-        "{}_{}_{}".format(
-            athlete_data.id,
-            athlete_data.lastname.lower(),
-            athlete_data.firstname.lower(),
-        ),
+
+    athlete_parquet_file_name = "{}_{}_{}.parquet".format(
+        athlete_data.id,
+        athlete_data.lastname.lower(),
+        athlete_data.firstname.lower(),
     )
 
-    # create the data dir if it doesn't exist
-    if not os.path.exists(athlete_data_dir):
-        os.makedirs(athlete_data_dir)
+    athlete_parquet_file_raw = os.path.join(raw_data_dir, athlete_parquet_file_name)
+    athlete_parquet_file_processed = os.path.join(processed_data_dir, athlete_parquet_file_name)
 
-    # header for table to stdout
-    table_data = [
-        [
-            "ID",
-            "Start Date",
-            "Start Time",
-            "Distance (M)",
-            "Elapsed Time",
-            "Pace",
-            "Moving Time",
-            "Stoppage Time",
-        ]
+    cols = [
+        "id",
+        "sport_type",
+        "start_date_local",
+        "start_time_local",
+        "distance",
+        "moving_time",
+        "pace",
+        "elapsed_time",
+        "stoppage_time",
     ]
 
-    print()
+    print("Processing athlete " + athlete_name)
 
-    # get all activity data
-    for item in client.get_activities():
+    if not os.path.exists(athlete_parquet_file_raw):
 
-        # output file for this activity
-        act_file_name = "{}_{}.json".format(
-            item.id, item.start_date_local.strftime("%Y%m%d_%H%M%S")
-        )
+        all_json_data = []
 
-        act_file_path = os.path.join(athlete_data_dir, act_file_name)
+        # get all activity data
+        for item in client.get_activities():
+            all_json_data.append(json.loads(item.json()))
 
-        # write to the JSON file if it doesn't exist
-        if not os.path.exists(act_file_path):
-            with open(act_file_path, "w") as outfile:
-                outfile.write(item.json())
+        # create a parquet object and save to a file
+        parquet_obj = json2parquet.ingest_data(all_json_data)
+        json2parquet.write_parquet(parquet_obj, athlete_parquet_file_raw)
+        print("Saved to {}".format(athlete_parquet_file_raw))
+        print()
 
-        # convert data into the desired print format
-        start_date = item.start_date_local.strftime("%m/%d/%Y")
-        start_time = item.start_date_local.strftime("%H:%M:%S")
-        distance = meters_to_miles(item.distance)
-        elapsed_time = seconds_to_time_string(item.elapsed_time)
-        pace = seconds_to_time_string(math.floor(item.elapsed_time / distance))
-        moving_time = seconds_to_time_string(item.moving_time)
-        stoppage_time = seconds_to_time_string(item.elapsed_time - item.moving_time)
+        df = parquet_obj.to_pandas()
 
-        # store data for printing
-        table_data.append(
-            [
-                item.id,
-                start_date,
-                start_time,
-                distance,
-                elapsed_time,
-                pace,
-                moving_time,
-                stoppage_time,
-            ]
-        )
+    else:
+        print("Reading in " + athlete_parquet_file_raw)
+        df = pandas.read_parquet(athlete_parquet_file_raw)
 
-    # print the table of activity data
-    print(tabulate(table_data, headers="firstrow") + "\n")
+    print(df.columns)
+
+    # do some data processing on the data
+    df["distance"] = df["distance"].apply(meters_to_miles)
+    df["start_time_local"] = df["start_date_local"].apply(datetime_str_to_time)
+    df["start_date_local"] = df["start_date_local"].apply(datetime_str_to_date)
+    df["stoppage_time"] = df["elapsed_time"] - df["moving_time"]
+    df["stoppage_time"] = df["stoppage_time"].apply(seconds_to_time_string)
+    df["pace"] = df["moving_time"] / df["distance"]
+    df["pace"] = df["pace"].apply(math.floor)
+    df["pace"] = df["pace"].apply(seconds_to_time_string)
+    df["elapsed_time"] = df["elapsed_time"].apply(seconds_to_time_string)
+    df["moving_time"] = df["moving_time"].apply(seconds_to_time_string)
+
+    # output processed data
+    print("{}\n".format(df[cols].head(20)))
+    df.to_parquet(athlete_parquet_file_processed)
