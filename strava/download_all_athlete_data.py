@@ -42,7 +42,9 @@ for athlete_name in athletes:
     )
 
     athlete_parquet_file_raw = os.path.join(raw_data_dir, athlete_parquet_file_name)
-    athlete_parquet_file_processed = os.path.join(processed_data_dir, athlete_parquet_file_name)
+    athlete_parquet_file_processed = os.path.join(
+        processed_data_dir, athlete_parquet_file_name
+    )
 
     cols = [
         "id",
@@ -54,6 +56,8 @@ for athlete_name in athletes:
         "pace",
         "elapsed_time",
         "stoppage_time",
+        "start_latlng",
+        "end_latlng",
     ]
 
     print("Processing athlete " + athlete_name)
@@ -68,30 +72,66 @@ for athlete_name in athletes:
 
         # create a parquet object and save to a file
         parquet_obj = json2parquet.ingest_data(all_json_data)
-        json2parquet.write_parquet(parquet_obj, athlete_parquet_file_raw)
+        df = parquet_obj.to_pandas()
+        df.to_parquet(athlete_parquet_file_raw, index=False)
         print("Saved to {}".format(athlete_parquet_file_raw))
         print()
-
-        df = parquet_obj.to_pandas()
 
     else:
         print("Reading in " + athlete_parquet_file_raw)
         df = pandas.read_parquet(athlete_parquet_file_raw)
 
+        # get the latest activity
+        df.sort_values("start_date", ascending=False, inplace=True)
+
+        # get all activities since the latest one stored
+        new_activities = []
+        for activity in client.get_activities(after=df.iloc[0]["start_date"]):
+            new_activities.append(json.loads(activity.json()))
+
+        print(
+            "# new activities since {}: {}".format(
+                df.iloc[0]["start_date"], len(new_activities)
+            )
+        )
+
+        # update the raw table if there were any new activities
+        if len(new_activities) > 0:
+            parquet_obj = json2parquet.ingest_data(new_activities)
+            new_activities_df = parquet_obj.to_pandas()
+
+            # combine new activities with existing table
+            df = pandas.concat([new_activities_df, df])
+
+            # overwrite the raw data with the updated table
+            df.to_parquet(athlete_parquet_file_raw, index=False)
+            print("Updated {}".format(athlete_parquet_file_raw))
+            print()
+
     print(df.columns)
 
     # do some data processing on the data
+
+    # convert distance to miles
     df["distance"] = df["distance"].apply(meters_to_miles)
+
+    # split start datetime into date and time
     df["start_time_local"] = df["start_date_local"].apply(datetime_str_to_time)
     df["start_date_local"] = df["start_date_local"].apply(datetime_str_to_date)
+
+    # calculate stoppage time
     df["stoppage_time"] = df["elapsed_time"] - df["moving_time"]
     df["stoppage_time"] = df["stoppage_time"].apply(seconds_to_time_string)
+
+    # calculate average pace
     df["pace"] = df["moving_time"] / df["distance"]
     df["pace"] = df["pace"].apply(math.floor)
     df["pace"] = df["pace"].apply(seconds_to_time_string)
+
+    # format times
     df["elapsed_time"] = df["elapsed_time"].apply(seconds_to_time_string)
     df["moving_time"] = df["moving_time"].apply(seconds_to_time_string)
 
     # output processed data
     print("{}\n".format(df[cols].head(20)))
-    df.to_parquet(athlete_parquet_file_processed)
+    df.to_parquet(athlete_parquet_file_processed, index=False)
