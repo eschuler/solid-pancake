@@ -2,6 +2,8 @@ import unittest
 
 # local imports
 from conversions import (
+    datetime_str_to_date,
+    datetime_str_to_time,
     meters_per_sec_to_miles_per_hr,
     meters_to_feet,
     meters_to_miles,
@@ -14,6 +16,45 @@ class TestConversions(unittest.TestCase):
     @classmethod
     def setUpClass(self):
         pass
+
+    def test_datetime_str_to_date(self):
+
+        # test bad inputs
+        self.assertRaises(TypeError, datetime_str_to_date, None)
+        self.assertRaises(TypeError, datetime_str_to_date, 1234)
+        self.assertRaises(ValueError, datetime_str_to_date, "")
+        self.assertRaises(ValueError, datetime_str_to_date, "foobar")
+
+        # test good inputs
+        expected_value = "2026-01-01"
+        self.assertEqual(datetime_str_to_date("2026-01-01"), expected_value)
+        self.assertEqual(datetime_str_to_date("20260101"), expected_value)
+        self.assertEqual(datetime_str_to_date("2026-01-01T00:00:00"), expected_value)
+        self.assertEqual(datetime_str_to_date("2026-01-01T00:00:00Z"), expected_value)
+        self.assertEqual(datetime_str_to_date("20260101T000000"), expected_value)
+
+        expected_value = "1993-04-24"
+        self.assertEqual(datetime_str_to_date("1993-04-24T00:00:00Z"), expected_value)
+
+    def test_datetime_str_to_time(self):
+
+        # test bad inputs
+        self.assertRaises(TypeError, datetime_str_to_time, None)
+        self.assertRaises(TypeError, datetime_str_to_time, 1234)
+        self.assertRaises(ValueError, datetime_str_to_time, "")
+        self.assertRaises(ValueError, datetime_str_to_time, "foobar")
+
+        # test good inputs
+        expected_value = "12:34:56"
+        midnight = "00:00:00"
+        self.assertEqual(datetime_str_to_time("2026-01-01"), midnight)
+        self.assertEqual(datetime_str_to_time("20260101"), midnight)
+        self.assertEqual(datetime_str_to_time("2026-01-01T00:00:00"), midnight)
+        self.assertEqual(datetime_str_to_time("2026-01-01T12:34:56"), expected_value)
+        self.assertEqual(datetime_str_to_time("2026-01-01T00:00:00Z"), midnight)
+        self.assertEqual(datetime_str_to_time("2026-01-01T12:34:56Z"), expected_value)
+        self.assertEqual(datetime_str_to_time("20260101T000000"), midnight)
+        self.assertEqual(datetime_str_to_time("20260101T123456"), expected_value)
 
     def test_meters_to_feet(self):
 
