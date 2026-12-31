@@ -51,7 +51,6 @@ for athlete_name in athletes:
         "id",
         "sport_type",
         "workout_type",
-        "workout_type_enum",
         "manual",
         "start_date_local",
         "start_time_local",
@@ -120,7 +119,7 @@ for athlete_name in athletes:
     df["distance"] = df["distance"].apply(meters_to_miles)
 
     # convert workout type to enum
-    df["workout_type_enum"] = df["workout_type"].apply(workout_type_int_to_enum)
+    df["workout_type"] = df["workout_type"].apply(workout_type_int_to_enum)
 
     # split start datetime into date and time
     df["start_time_local"] = df["start_date_local"].apply(datetime_str_to_time)
