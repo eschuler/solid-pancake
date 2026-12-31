@@ -5,7 +5,7 @@ import unittest
 from datetime import datetime, timezone
 
 # local imports
-from activity import Activity
+from activity import Activity, WorkoutType
 
 
 class TestWeeklySummary(unittest.TestCase):
@@ -74,3 +74,16 @@ class TestWeeklySummary(unittest.TestCase):
         self.assertEqual(self.activity2.map.id, "a20806746675")
         self.assertEqual(self.activity2.map.polyline, None)
         self.assertTrue(self.activity2.map.summary_polyline.startswith("icmlF|rt"))
+
+    def test_workout_type(self):
+
+        # test bad inputs
+        self.assertRaises(ValueError, WorkoutType, -1)
+        self.assertRaises(ValueError, WorkoutType, 20)
+
+        # test __str__
+        print(WorkoutType(1))
+
+        # test __repr__
+        wt_array = [wt for wt in WorkoutType]
+        print(wt_array)

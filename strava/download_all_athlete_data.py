@@ -7,6 +7,7 @@ import os
 import pandas
 
 # local imports
+from activity import workout_type_int_to_enum
 from client import get_authenticated_client
 from conversions import (
     datetime_str_to_date,
@@ -49,6 +50,9 @@ for athlete_name in athletes:
     cols = [
         "id",
         "sport_type",
+        "workout_type",
+        "workout_type_enum",
+        "manual",
         "start_date_local",
         "start_time_local",
         "distance",
@@ -115,6 +119,9 @@ for athlete_name in athletes:
     # convert distance to miles
     df["distance"] = df["distance"].apply(meters_to_miles)
 
+    # convert workout type to enum
+    df["workout_type_enum"] = df["workout_type"].apply(workout_type_int_to_enum)
+
     # split start datetime into date and time
     df["start_time_local"] = df["start_date_local"].apply(datetime_str_to_time)
     df["start_date_local"] = df["start_date_local"].apply(datetime_str_to_date)
@@ -133,5 +140,5 @@ for athlete_name in athletes:
     df["moving_time"] = df["moving_time"].apply(seconds_to_time_string)
 
     # output processed data
-    print("{}\n".format(df[cols].head(20)))
+    print("{}\n".format(df[cols].iloc[20:50]))
     df.to_parquet(athlete_parquet_file_processed, index=False)

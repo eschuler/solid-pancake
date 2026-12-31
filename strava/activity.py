@@ -1,10 +1,57 @@
+import math
 import sys
 
 from datetime import datetime
+from enum import Enum
 
 # local imports
 from conversions import meters_to_feet, meters_per_sec_to_miles_per_hr, meters_to_miles
 from map import Map
+
+
+class WorkoutType(Enum):
+    """
+    Captures values of an activity's workout type
+    """
+
+    NoType = 0
+    Race = 1
+    LongRun = 2
+    Workout = 3
+
+    def __str__(self):
+        lookup = {
+            WorkoutType.NoType: "",
+            WorkoutType.Race: "Race",
+            WorkoutType.LongRun: "Long Run",
+            WorkoutType.Workout: "Workout",
+        }
+
+        return lookup[self]
+
+    def __rep__(self):
+        return self.__str__()
+
+
+def workout_type_int_to_enum(workout_type_int):
+    """
+    Converts activity workout type as an int to an enum
+
+    :param workout_type_int:
+    :type workout_type_in:
+    :return: workout type enum string
+    :rtype: string
+    """
+
+    if not isinstance(workout_type_int, (int, float)):
+        raise TypeError(
+            "workout_type_int must be a number not {}!".format(type(workout_type_int))
+        )
+
+    if math.isnan(workout_type_int):
+        return "{}".format(WorkoutType.NoType)
+
+    return "{}".format(WorkoutType(workout_type_int))
 
 
 class Activity:
