@@ -29,7 +29,7 @@ class WorkoutType(Enum):
 
         return lookup[self]
 
-    def __rep__(self):
+    def __repr__(self):
         return self.__str__()
 
 

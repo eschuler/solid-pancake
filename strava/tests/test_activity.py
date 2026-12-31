@@ -3,9 +3,10 @@ import os
 import unittest
 
 from datetime import datetime, timezone
+from numpy import nan
 
 # local imports
-from activity import Activity, WorkoutType
+from activity import Activity, WorkoutType, workout_type_int_to_enum
 
 
 class TestWeeklySummary(unittest.TestCase):
@@ -87,3 +88,17 @@ class TestWeeklySummary(unittest.TestCase):
         # test __repr__
         wt_array = [wt for wt in WorkoutType]
         print(wt_array)
+
+    def test_workout_type_int_to_enum(self):
+
+        # test bad inputs
+        self.assertRaises(TypeError, workout_type_int_to_enum, None)
+        self.assertRaises(TypeError, workout_type_int_to_enum, "")
+
+        # test good inputs
+        self.assertEqual(workout_type_int_to_enum(nan), "")
+        self.assertEqual(workout_type_int_to_enum(0), "")
+        self.assertEqual(workout_type_int_to_enum(1), "Race")
+        self.assertEqual(workout_type_int_to_enum(2), "Long Run")
+        self.assertEqual(workout_type_int_to_enum(3), "Workout")
+
